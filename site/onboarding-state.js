@@ -88,7 +88,7 @@ export const TOPICS = [
   ['culture', 'Culture & Experiences', 'public'],
   ['travel', 'Travel', 'flight'],
 ].map(([id, name, icon]) => ({ id, name, icon }));
-export const STEPS = ['topics', 'about-you', 'collections', 'suggested-hunts'];
+export const STEPS = ['topics', 'about-you', 'more-about-you', 'suggested-hunts'];
 const uniqueKnown = (values, known) => Array.isArray(values) ? [...new Set(values.filter(value => known.has(value)))] : [];
 export function onboardingQuestion(topics = []) {
   const selected = uniqueKnown(topics, new Set(TOPICS.map(topic => topic.id)));
@@ -105,12 +105,29 @@ export function onboardingQuestion(topics = []) {
     || group.questions.find(item => item.topics.includes(primaryTopic));
   return { ...question, group: group.label };
 }
+export function onboardingMoreQuestion(topics = []) {
+  const first = onboardingQuestion(topics);
+  if (!first) return null;
+  const selected = uniqueKnown(topics, new Set(TOPICS.map(topic => topic.id)));
+  const candidates = selected.flatMap(topic => ONBOARDING_QUESTION_GROUPS.flatMap(group =>
+    group.questions.filter(question => question.id !== first.id && question.topics.includes(topic))
+      .map(question => ({ ...question, group: group.label }))));
+  // Cover another selected interest first; a single-interest flow gets a related
+  // question from the same group. The choice stays stable across Back and reload.
+  return candidates[0] || ONBOARDING_QUESTION_GROUPS
+    .find(group => group.label === first.group)?.questions
+    .filter(question => question.id !== first.id)
+    .map(question => ({ ...question, group: first.group }))[0] || null;
+}
+export function onboardingQuestions(topics = []) {
+  return [onboardingQuestion(topics), onboardingMoreQuestion(topics)].filter(Boolean);
+}
 export function onboardingSteps(topics = []) {
-  return STEPS.filter(step => step !== 'about-you' || onboardingQuestion(topics));
+  return STEPS.filter(step => !['about-you', 'more-about-you'].includes(step) || onboardingQuestion(topics));
 }
 export function readOnboardingRoute(hash = '') {
   const [requested, ...parts] = String(hash).replace(/^#/, '').split('/');
-  const canonical = ['vibe', 'focus'].includes(requested) ? 'about-you' : requested === 'trend-setters' ? 'collections' : requested === 'review' ? 'suggested-hunts' : requested;
+  const canonical = ['vibe', 'focus'].includes(requested) ? 'about-you' : ['collections', 'trend-setters'].includes(requested) ? 'more-about-you' : requested === 'review' ? 'suggested-hunts' : requested;
   const step = STEPS.includes(canonical) ? canonical : 'topics';
   return { step, editingReview: step === canonical && step !== 'suggested-hunts' && parts.includes('edit') };
 }
@@ -119,9 +136,9 @@ export function onboardingStepHash(step, { editingReview = false } = {}) {
   return `#${step}${editingReview && step !== 'suggested-hunts' ? '/edit' : ''}`;
 }
 export function cleanOnboardingAnswers(value = {}, question) {
-  const candidates = question === undefined ? ONBOARDING_QUESTION_GROUPS.flatMap(group => group.questions) : question ? [question] : [];
-  const answered = candidates.find(item => item.options.some(([id]) => id === value?.[item.id]));
-  return answered ? { [answered.id]: value[answered.id] } : {};
+  const candidates = question === undefined ? ONBOARDING_QUESTION_GROUPS.flatMap(group => group.questions) : Array.isArray(question) ? question : question ? [question] : [];
+  return Object.fromEntries(candidates.filter(item => item.options.some(([id]) => id === value?.[item.id]))
+    .map(item => [item.id, value[item.id]]));
 }
 export function readOnboardingAnswers(storage) {
   try { return cleanOnboardingAnswers(JSON.parse(storage.getItem(ONBOARDING_ANSWERS_KEY) || '{}')); }
@@ -129,7 +146,7 @@ export function readOnboardingAnswers(storage) {
 }
 export function cleanDraft(value = {}) {
   const topics = uniqueKnown(value?.topics, new Set(TOPICS.map(topic => topic.id)));
-  const answers = cleanOnboardingAnswers(value?.answers, onboardingQuestion(topics));
+  const answers = cleanOnboardingAnswers(value?.answers, onboardingQuestions(topics));
   return {
     topics,
     collections: uniqueKnown(value?.collections, new Set(onboardingCollections(topics, answers).map(collection => collection.href))),
@@ -155,13 +172,19 @@ export function saveOnboardingDraft(draft, session) {
 }
 export function onboardingSelectionCount(draft, step) {
   const clean = cleanDraft(draft);
-  if (step === 'about-you') return Object.keys(clean.answers).length;
+  if (step === 'about-you' || step === 'more-about-you') {
+    const question = step === 'about-you' ? onboardingQuestion(clean.topics) : onboardingMoreQuestion(clean.topics);
+    return question && clean.answers[question.id] ? 1 : 0;
+  }
   return clean[step]?.length || 0;
 }
 export function skipOnboardingStep(draft, step) {
   const clean = cleanDraft(draft);
   const key = step;
-  if (step === 'about-you') clean.answers = {};
+  if (step === 'about-you' || step === 'more-about-you') {
+    const question = step === 'about-you' ? onboardingQuestion(clean.topics) : onboardingMoreQuestion(clean.topics);
+    if (question) delete clean.answers[question.id];
+  }
   else if (Object.hasOwn(clean, key)) clean[key] = [];
   return cleanDraft(clean);
 }
@@ -213,9 +236,12 @@ function expandCollections(slugs) {
   return expanded.map(collectionHref).map(href => COLLECTIONS.find(collection => collection.href === href)).filter(Boolean);
 }
 export function onboardingCollections(topics = [], answers = {}) {
-  const question = onboardingQuestion(topics);
-  const answer = question?.options.find(([value]) => value === answers?.[question.id]);
-  if (answer) return expandCollections(answer[2]);
+  const matches = onboardingQuestions(topics).map(question => question.options.find(([value]) => value === answers?.[question.id]))
+    .filter(Boolean).map(answer => answer[2]);
+  if (matches.length) {
+    const direct = Array.from({ length: Math.max(...matches.map(group => group.length)) }, (_, index) => matches.map(group => group[index]).filter(Boolean)).flat();
+    return expandCollections([...new Set(direct)]);
+  }
   const defaults = ['andropause-hormonal-midlife', 'back-to-school-transitions', 'beauty-from-within', 'biohackers-body', 'evidence-based-beauty', 'longevity', 'retailtainment-hubs', 'ai-everyday-life'];
   const groups = [...new Set(topics)].map(topic => suggestions[topic]).filter(Boolean);
   // Give every chosen interest a turn before adding more from the same interest.
@@ -230,7 +256,7 @@ export function completeOnboarding(draft, storage, session, { keepDraft = false 
   // Onboarding adds follows; skipping a step never removes existing preferences.
   const topics = clean.topics.length ? clean.topics : readSelectedTopics(storage);
   const collections = [...new Set([...readFollowedCollections(storage), ...clean.collections])];
-  const answers = cleanOnboardingAnswers({ ...readOnboardingAnswers(storage), ...clean.answers }, onboardingQuestion(topics));
+  const answers = cleanOnboardingAnswers({ ...readOnboardingAnswers(storage), ...clean.answers }, onboardingQuestions(topics));
   const writes = [[TOPIC_STORAGE_KEY, topics], [FOLLOWED_COLLECTIONS_KEY, collections], [ONBOARDING_ANSWERS_KEY, answers]];
   const previous = new Map();
   try {

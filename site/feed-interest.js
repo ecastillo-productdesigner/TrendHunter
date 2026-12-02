@@ -1,7 +1,7 @@
 import { aboutYouQuestionMarkup } from './about-you-question.js?v=1';
-import { ONBOARDING_ANSWERS_KEY } from './onboarding-state.js?v=main-onboarding-11';
+import { ONBOARDING_ANSWERS_KEY } from './onboarding-state.js?v=main-onboarding-12';
 import { TOPIC_STORAGE_KEY } from './feed-personalization.js?v=topics-9';
-import { MEMBER_INTEREST_KEY, GUEST_INTEREST_KEY, GUEST_ANSWERS_KEY, VIBE_ANSWERS_KEY, VIBE_QUESTION_STATE_KEY, readFeedQuestion, showNextFeedQuestion, dismissFeedQuestion, saveFeedAnswer } from './feed-interest-state.js?v=vibe-questions-3';
+import { MEMBER_INTEREST_KEY, GUEST_INTEREST_KEY, GUEST_ANSWERS_KEY, VIBE_ANSWERS_KEY, VIBE_QUESTION_STATE_KEY, readFeedQuestion, showNextFeedQuestion, dismissFeedQuestion, saveFeedAnswer } from './feed-interest-state.js?v=vibe-questions-4';
 
 const card = document.querySelector('[data-feed-interest]');
 if (card) {

@@ -1,4 +1,4 @@
-import { cleanDraft, onboardingCollections, onboardingQuestion } from './onboarding-state.js?v=main-onboarding-11';
+import { cleanDraft, onboardingCollections } from './onboarding-state.js?v=main-onboarding-12';
 import { COLLECTION_STORIES } from './collection-story-data.js';
 import { answerUrl } from './onboarding-destinations.js';
 
@@ -36,14 +36,11 @@ function collectionQuestions(collection) {
 }
 export function onboardingHunts(draft) {
   const clean = cleanDraft(draft);
-  const question = onboardingQuestion(clean.topics);
   let sources;
-  if (question?.id === 'say-yes' && clean.answers[question.id] === 'learning') sources = [pools.learning];
-  else {
-    const matches = onboardingCollections(clean.topics, clean.answers);
-    const selected = matches.filter(collection => clean.collections.includes(collection.href));
-    sources = (selected.length ? selected : matches).map(collectionQuestions);
-  }
+  const matches = onboardingCollections(clean.topics, clean.answers);
+  const selected = matches.filter(collection => clean.collections.includes(collection.href));
+  sources = (selected.length ? selected : matches).map(collectionQuestions);
+  if (clean.answers['say-yes'] === 'learning') sources = [pools.learning, ...(Object.keys(clean.answers).length > 1 ? sources : [])];
   if (!sources.length) sources = [pools.wellness];
   const questions = [];
   for (let index = 0; index < 4; index++) {

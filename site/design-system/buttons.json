@@ -2908,15 +2908,6 @@
       ]
     },
     {
-      "key": "button:pill-button onboarding-collection ${className}",
-      "classes": "pill-button onboarding-collection ${className}",
-      "tag": "button",
-      "name": "pill-button onboarding-collection ${className}",
-      "sources": [
-        "onboarding.js"
-      ]
-    },
-    {
       "key": "button:pill-button onboarding-collection onboarding-answer",
       "classes": "pill-button onboarding-collection onboarding-answer",
       "tag": "button",

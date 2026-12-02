@@ -2747,6 +2747,7 @@ html[data-auth="signed-in"] .feed-guest-account-slot { display: none; }
 
 .page-onboarding .topic-tile:not([aria-pressed="true"]) { background: var(--buttons-tertiary-bg); }
 .page-onboarding .topic-tile:not([aria-pressed="true"]):hover { background: var(--buttons-tertiary-bg-hover); border-color: var(--buttons-tertiary-border); }
+.page-onboarding .topic-tile[aria-pressed="true"] { background: var(--buttons-tertiary-bg); border-color: var(--color-border-focus); color: var(--color-text-secondary); }
 
 /* Account setup — crisp vector ripple while the next document is loading. */
 html[data-account-setup] body > :not(.account-setup) { visibility: hidden; }

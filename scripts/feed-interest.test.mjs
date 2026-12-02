@@ -162,7 +162,9 @@ test('successful dismissal survives reload; reopening shows a different question
   const history = JSON.parse(stores.member.getItem(VIBE_ANSWERS_KEY));
   assert.equal(history['wellness-try'], 'sleep-tape');
   assert.equal(history['mind-body-style'], 'feel-good');
-  assert.deepEqual(readOnboardingAnswers(stores.member), { 'wellness-try': 'sleep-tape' }, 'follow-up questions preserve the matching onboarding answer');
+  assert.deepEqual(readOnboardingAnswers(stores.member), { 'wellness-try': 'sleep-tape', 'mind-body-style': 'feel-good' }, 'answering More about you preserves the first onboarding answer');
+  assert.ok(saveFeedAnswer('cold-plunge', true, stores, { id: 'wellness-try' }));
+  assert.deepEqual(readOnboardingAnswers(stores.member), { 'wellness-try': 'cold-plunge', 'mind-body-style': 'feel-good' }, 'updating the first answer preserves More about you');
 });
 
 test('a failed follow-up history save rolls back ranking and does not dismiss the question', () => {

@@ -1,4 +1,4 @@
-import { ONBOARDING_FOCUS_KEY, ONBOARDING_ANSWERS_KEY, ONBOARDING_QUESTION_GROUPS, TOPICS, cleanOnboardingFocus, cleanOnboardingAnswers, onboardingQuestion, onboardingCollections } from './onboarding-state.js?v=main-onboarding-11';
+import { ONBOARDING_FOCUS_KEY, ONBOARDING_ANSWERS_KEY, ONBOARDING_QUESTION_GROUPS, TOPICS, cleanOnboardingFocus, cleanOnboardingAnswers, onboardingQuestion, onboardingQuestions, onboardingCollections } from './onboarding-state.js?v=main-onboarding-12';
 import { readSelectedTopics } from './feed-personalization.js?v=topics-9';
 
 export { ONBOARDING_FOCUS_KEY as MEMBER_INTEREST_KEY };
@@ -89,8 +89,10 @@ export function saveFeedAnswer(value, signedIn, stores = {}, displayedQuestion) 
   const historyKey = signedIn ? VIBE_ANSWERS_KEY : GUEST_ANSWERS_KEY;
   const history = { ...readObject(storage, historyKey), ...answers };
   const writes = [[key, interest], [historyKey, history]];
-  // Preserve the onboarding response when answering a different follow-up question.
-  if (signedIn && onboardingQuestion(context.topics)?.id === question.id) writes.push([ONBOARDING_ANSWERS_KEY, answers]);
+  // Updating either onboarding question in the feed preserves the other response.
+  const onboarding = onboardingQuestions(context.topics);
+  if (signedIn && onboarding.some(item => item.id === question.id)) writes.push([ONBOARDING_ANSWERS_KEY,
+    { ...cleanOnboardingAnswers(readObject(storage, ONBOARDING_ANSWERS_KEY), onboarding), ...answers }]);
   const previous = new Map();
   try {
     for (const [name] of writes) previous.set(name, storage.getItem(name));

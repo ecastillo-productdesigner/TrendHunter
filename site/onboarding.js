@@ -1,7 +1,7 @@
 import { FEED_URL, articleUrl } from './onboarding-destinations.js';
 import { aboutYouQuestionMarkup } from './about-you-question.js?v=1';
-import { TOPICS, STEPS, cleanDraft, readOnboardingDraft, saveOnboardingDraft, onboardingCollections, completeOnboarding, onboardingSelectionCount, skipOnboardingStep, onboardingQuestion, onboardingSteps, readOnboardingRoute, onboardingStepHash } from './onboarding-state.js?v=main-onboarding-11';
-import { onboardingHunts, onboardingArticles } from './onboarding-hunts.js?v=main-onboarding-11';
+import { TOPICS, STEPS, cleanDraft, readOnboardingDraft, saveOnboardingDraft, completeOnboarding, onboardingSelectionCount, skipOnboardingStep, onboardingQuestion, onboardingMoreQuestion, onboardingSteps, readOnboardingRoute, onboardingStepHash } from './onboarding-state.js?v=main-onboarding-12';
+import { onboardingHunts, onboardingArticles } from './onboarding-hunts.js?v=main-onboarding-12';
 
 const app = document.querySelector('[data-onboarding]');
 const progress = document.querySelector('[data-onboarding-progress]');
@@ -23,24 +23,18 @@ let furthest = Math.max(0, STEPS.indexOf(readOnboardingRoute(location.hash).step
 let step = 'topics';
 let editingReview = false;
 let finishing = false;
-const labels = { topics: 'Your interests', 'about-you': 'About you', collections: 'Collections', 'suggested-hunts': 'Suggested Hunts' };
+const labels = { topics: 'Your interests', 'about-you': 'About you', 'more-about-you': 'More about you', 'suggested-hunts': 'Suggested Hunts' };
+const isQuestionStep = value => ['about-you', 'more-about-you'].includes(value);
+const questionForStep = value => value === 'more-about-you' ? onboardingMoreQuestion(draft.topics) : onboardingQuestion(draft.topics);
 const topicTile = topic => `<button class="topic-tile" type="button" data-topic="${topic.id}" data-choice="topics" data-value="${topic.id}" aria-pressed="${draft.topics.includes(topic.id)}"><span class="topic-icon" aria-hidden="true">${topic.icon}</span><span class="topic-label">${escapeText(topic.name)}</span></button>`;
-const choicePill = (label, pressed, attributes, { className = '', trailing = '' } = {}) => `<button class="pill-button onboarding-collection ${className}" type="button" ${attributes} aria-pressed="${pressed}"><span class="onboarding-collection-label">${escapeText(label)}</span>${trailing}</button>`;
-const collectionChevrons = collection => {
-  const direction = collection.direction === 'falling' ? 'falling' : 'rising';
-  const percentage = Math.max(0, Math.min(100, Number(collection.percentage) || 0));
-  const level = Math.max(1, Math.ceil(percentage / 25));
-  return `<span class="collection-momentum collection-momentum--${direction}" data-level="${level}" role="img" aria-label="Interest ${direction} ${percentage}% · prototype sample"><span class="collection-momentum-track" aria-hidden="true"></span></span>`;
-};
-const collectionChoice = collection => choicePill(collection.name, draft.collections.includes(collection.href), `data-choice="collections" data-value="${escapeText(collection.href)}"`, { trailing: collectionChevrons(collection) });
 function syncChoices() {
   for (const button of choices.querySelectorAll('[data-choice]')) button.setAttribute('aria-pressed', String(draft[button.dataset.choice].includes(button.dataset.value)));
   for (const button of choices.querySelectorAll('[data-about-you-answer]')) button.setAttribute('aria-pressed', String(draft.answers[button.dataset.aboutYouAnswer] === button.value));
   if (step === 'suggested-hunts') return;
   const count = onboardingSelectionCount(draft, step);
   next.disabled = count === 0;
-  if (step === 'about-you') {
-    status.textContent = count ? 'Answer selected. Continue to collections.' : 'Choose one answer, or skip this question.';
+  if (isQuestionStep(step)) {
+    status.textContent = count ? `Answer selected. Continue to ${step === 'about-you' ? 'More about you' : 'Suggested Hunts'}.` : 'Choose one answer, or skip this question.';
     return;
   }
   const noun = step === 'topics' ? 'topic' : 'collection';
@@ -55,8 +49,8 @@ function suggestedHunts() {
 }
 function render({ focus = true } = {}) {
   ({ step, editingReview } = readOnboardingRoute(location.hash));
-  if (step === 'about-you' && !onboardingQuestion(draft.topics)) {
-    location.replace(onboardingStepHash(editingReview ? 'suggested-hunts' : 'collections'));
+  if (isQuestionStep(step) && !questionForStep(step)) {
+    location.replace(onboardingStepHash('suggested-hunts'));
     return;
   }
   const canonicalHash = onboardingStepHash(step, { editingReview });
@@ -76,13 +70,13 @@ function render({ focus = true } = {}) {
     const skipped = passed && !complete;
     const state = current ? 'current' : complete ? 'complete' : skipped ? 'skipped' : 'upcoming';
     const description = current ? 'Current step' : complete ? 'Completed' : skipped ? 'Skipped' : 'Upcoming step';
-    const disabled = position > furthest || (item === 'about-you' && !onboardingQuestion(draft.topics));
+    const disabled = position > furthest || (isQuestionStep(item) && !questionForStep(item));
     return `<li data-state="${state}" data-complete="${complete}"><button type="button" class="onboarding-step" data-step="${item}" ${disabled ? 'disabled' : ''} ${current ? 'aria-current="step"' : ''} data-complete="${complete}" aria-label="${labels[item]}, ${description}"><span class="onboarding-step-node" aria-hidden="true">${complete ? '<span class="onboarding-progress-check"></span>' : position + 1}</span><span class="onboarding-step-label">${labels[item]}</span></button></li>`;
   }).join('');
   const copy = {
     topics: ['Pick the topics you’re curious about', ''],
     'about-you': ['Make this Hunt a Little More About You', ''],
-    collections: ['Collections you’ll want to explore', ''],
+    'more-about-you': ['Make this Hunt a Little More About You', ''],
     'suggested-hunts': ['Start with a hunt', ''],
   }[step];
   [heading.textContent, subtitle.textContent] = copy;
@@ -98,24 +92,21 @@ function render({ focus = true } = {}) {
   next.disabled = false;
   choices.className = `onboarding-choices onboarding-choices--${step}`;
   if (step === 'topics') choices.innerHTML = `<div class="topic-grid" role="group" aria-label="Choose topics">${TOPICS.map(topic => topicTile(topic)).join('')}</div>`;
-  else if (step === 'about-you') {
-    const question = onboardingQuestion(draft.topics);
+  else if (isQuestionStep(step)) {
+    const question = questionForStep(step);
     choices.innerHTML = aboutYouQuestionMarkup(question, draft.answers[question.id]);
-  }
-  else if (step === 'collections') {
-    const suggestions = onboardingCollections(draft.topics, draft.answers);
-    choices.innerHTML = suggestions.length ? `<div class="onboarding-collections" role="group" aria-label="Choose collections">${suggestions.map(collectionChoice).join('')}</div>` : '<p class="onboarding-empty">No matching collections for this answer yet. You can skip to continue.</p>';
   }
   else { choices.innerHTML = suggestedHunts(); status.textContent = 'Choose one of four suggested hunts to open its answer.'; }
   syncChoices();
-  if (focus) { (step === 'about-you' ? choices.querySelector('legend') : heading).focus({ preventScroll: true }); app.scrollIntoView({ block: 'start' }); }
+  if (focus) { (isQuestionStep(step) ? choices.querySelector('legend') : heading).focus({ preventScroll: true }); app.scrollIntoView({ block: 'start' }); }
 }
 function advance() {
   saveOnboardingDraft(draft, session);
   const steps = onboardingSteps(draft.topics);
-  // Changing interests from Suggested Hunts asks the new question only if its answer is missing.
-  const needsAnswer = step === 'topics' && onboardingQuestion(draft.topics) && !onboardingSelectionCount(draft, 'about-you');
-  const destination = editingReview ? needsAnswer ? 'about-you' : 'suggested-hunts' : steps[Math.min(steps.indexOf(step) + 1, steps.length - 1)];
+  // Review edits revisit unanswered question pages without repeating a saved answer.
+  const pending = ['about-you', 'more-about-you'].find(item => steps.includes(item)
+    && STEPS.indexOf(item) > STEPS.indexOf(step) && !onboardingSelectionCount(draft, item));
+  const destination = editingReview ? pending || 'suggested-hunts' : steps[Math.min(steps.indexOf(step) + 1, steps.length - 1)];
   location.hash = onboardingStepHash(destination, { editingReview: editingReview && destination !== 'suggested-hunts' });
 }
 choices.addEventListener('click', event => {
@@ -131,7 +122,8 @@ choices.addEventListener('click', event => {
   const answer = event.target.closest('[data-about-you-answer]');
   if (answer) {
     const question = answer.dataset.aboutYouAnswer;
-    draft.answers = draft.answers[question] === answer.value ? {} : { [question]: answer.value };
+    if (draft.answers[question] === answer.value) delete draft.answers[question];
+    else draft.answers[question] = answer.value;
     Object.assign(draft, cleanDraft(draft));
     saveOnboardingDraft(draft, session);
     syncChoices();
