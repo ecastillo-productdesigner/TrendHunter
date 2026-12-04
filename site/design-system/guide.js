@@ -123,16 +123,33 @@ for (const group of document.querySelectorAll('[data-ds-profile-filters]')) {
 }
 
 const navLinks = [...document.querySelectorAll('.ds-nav a')];
-const sectionObserver = new IntersectionObserver(entries => {
-  for (const entry of entries) {
-    if (!entry.isIntersecting) continue;
-    for (const link of navLinks) {
-      if (link.hash === `#${entry.target.id}`) link.setAttribute('aria-current', 'location');
-      else link.removeAttribute('aria-current');
-    }
+const guideSections = [...document.querySelectorAll('.ds-main > section[id]')];
+let sectionFrame;
+function updateCurrentSection() {
+  sectionFrame = undefined;
+  // Mobile zoom and keyboard dismissal can offset the visible viewport. Use its
+  // reading edge rather than a fixed IntersectionObserver strip in layout space.
+  const readingEdge = (window.visualViewport?.offsetTop || 0)
+    + document.querySelector('.ds-header').getBoundingClientRect().height
+    + document.querySelector('.ds-nav').getBoundingClientRect().height + 25;
+  let current = guideSections[0];
+  for (const section of guideSections) {
+    if (section.getBoundingClientRect().top <= readingEdge) current = section;
   }
-}, { rootMargin: '-125px 0px -60% 0px', threshold: 0 });
-for (const section of document.querySelectorAll('.ds-main > section[id]')) sectionObserver.observe(section);
+  for (const link of navLinks) {
+    if (link.hash === `#${current?.id}`) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
+  }
+}
+function scheduleCurrentSection() {
+  sectionFrame ??= requestAnimationFrame(updateCurrentSection);
+}
+window.addEventListener('scroll', scheduleCurrentSection, { passive: true });
+window.addEventListener('resize', scheduleCurrentSection);
+window.addEventListener('hashchange', scheduleCurrentSection);
+window.visualViewport?.addEventListener('scroll', scheduleCurrentSection, { passive: true });
+document.fonts.ready.then(scheduleCurrentSection);
+scheduleCurrentSection();
 
 fetch('tokens.json')
   .then(response => {

@@ -1,0 +1,166 @@
+{
+  "title": "Trend Hunter Light Mode Design Guide",
+  "version": "1.0",
+  "updated": "December 4, 2026",
+  "intro": "Use this guide to carry the Trend Hunter light-mode appearance into websites, newsletters and campaign materials. Start with light surfaces, dark readable text, purple interactions and a near-black primary button with a lime label.",
+  "scope": "The palette and component states document the current Trend Hunter prototype design system. Newsletter sizes, layout and production steps are recommendations for adapting that system. Test each email template in your sending platform and target email clients before release.",
+  "pages": [
+    {
+      "title": "Palette and purpose",
+      "sections": [
+        {
+          "title": "Use color by role",
+          "blocks": [
+            {"type": "table", "kind": "palette", "headers": ["Role", "Hex", "Use"], "widths": [1.48, 0.9, 4.12], "rows": [
+              ["Page background", "#F5F7F9", "Default light canvas and newsletter surround"],
+              ["Content surface", "#FFFFFF", "Email content area and light content panels"],
+              ["Headings", "#343841", "Headlines, section titles and dark-gray icons"],
+              ["Body and CTA fill", "#0F0F0F", "Body copy, primary button fill and wordmark letters"],
+              ["Text link purple", "#7553C7", "Small links, underlined sign-in links and Skip"],
+              ["Accent purple", "#875FE7", "Selected outlines, Answers sparkles and widget pills"],
+              ["Progress green", "#669900", "Current-step ring and completed progress fill"],
+              ["Brand lime", "#BEFC4F", "Wordmark tower and primary button label on near-black"],
+              ["Quiet border", "#D1D5DB", "Decorative dividers and resting card outlines"],
+              ["Neutral icon", "#697182", "Supporting icons and recommended stronger input edge"]
+            ]},
+            {"type": "paragraph", "text": "Keep bright lime on the wordmark or a dark surface. On a light surface, use dark text for reading, darker purple for text links and accent purple for outlines or meaningful icons. White is used for checks on green progress circles and near-black checkboxes."}
+          ]
+        }
+      ]
+    },
+    {
+      "title": "What changes between themes",
+      "sections": [
+        {"title": "Change color roles together", "blocks": [
+          {"type": "paragraph", "text": "Apply the complete theme to a surface and its content. Changing only the page background can leave text, icons or buttons unreadable. This comparison covers shared page styles and the onboarding and Answers treatments requested for this prototype."},
+          {"type": "table", "headers": ["Role", "Dark theme", "Light theme"], "widths": [1.25, 2.6, 2.65], "rows": [
+            ["Page and text", "Page #0F0F0F; headings #FFFFFF; body #F5F7F9", "Page #F5F7F9; headings #343841; body #0F0F0F"],
+            ["Primary CTA", "Lime #BEFC4F fill with #0F0F0F label", "#0F0F0F fill with lime #BEFC4F label"],
+            ["Sign-in links and Skip", "Bright lime #BEFC4F", "Darker purple #7553C7; inline sign-in links stay underlined"],
+            ["Selected onboarding choices", "Neutral dark fill, lime #BEFC4F outline", "Neutral light fill, purple #875FE7 outline"],
+            ["Progress", "#BEFC4F ring/fill; black completed check", "#669900 ring/fill; white completed check"],
+            ["Answers widget", "Lime pill stroke; #A3FC03 sparkle", "Purple #875FE7 pill stroke and sparkle"],
+            ["Quiet borders", "White at 25% opacity on the dark surface", "Solid #D1D5DB"],
+            ["Wordmark", "White letters and #BEFC4F tower", "Near-black letters and the same #BEFC4F tower"]
+          ]}
+        ]},
+        {"title": "Keep the structure consistent", "blocks": [
+          {"type": "paragraph", "text": "Keep fonts, type hierarchy, spacing, dimensions, corner shapes, content order and interaction behavior the same. Photography and editorial art keep their original colors. Keep text over media tied to its media-specific contrast treatment rather than inverting the image or its controls."},
+          {"type": "paragraph", "text": "Some components intentionally keep a dark surface in both themes, including the sign-in prompt, Edit Profile modal and prototype settings panel. Use their component specifications instead of recoloring them from the page palette. The website retains the visitor's chosen theme when entering onboarding."},
+          {"type": "paragraph", "text": "For a newsletter, choose the intended light palette from this guide and test it in recipients' light and dark email settings. Email apps may transform the final colors; the website's theme preference cannot be transferred to an inbox. See the newsletter section for implementation and testing steps."}
+        ]}
+      ]
+    },
+    {
+      "title": "Typography layout and imagery",
+      "sections": [
+        {"title": "Keep the reading hierarchy clear", "blocks": [
+          {"type": "paragraph", "text": "The website uses Barlow Condensed for display type and Inter for body text. Use sentence case for reading copy. Reserve uppercase condensed type for short editorial headlines, labels and buttons; keep long paragraphs in the body font."},
+          {"type": "table", "headers": ["Role", "Website reference", "Newsletter recommendation"], "widths": [1.15, 2.55, 2.8], "rows": [
+            ["Main heading", "Barlow Condensed 800, 40px", "28-32px bold, line height 1.15-1.25"],
+            ["Story headline", "Barlow Condensed 800, 28px", "22-24px bold, line height 1.25"],
+            ["Body", "Inter 400, 16px", "16px, line height 24px"],
+            ["Supporting copy", "Role-specific helper styles", "14px minimum, line height 20px"],
+            ["Primary button", "Barlow Condensed 700, 16px", "16-18px bold, live HTML text"]
+          ]},
+          {"type": "paragraph", "text": "For email, use Arial, Helvetica, sans-serif as the dependable font stack. Barlow Condensed and Inter may be added in clients that support them, but the fallback must fit without clipped headings or broken buttons. Do not turn body copy into an image to preserve a font. [5]"}
+        ]},
+        {"title": "Use a repeatable spacing scale", "blocks": [
+          {"type": "paragraph", "text": "Use the shared 4, 8, 12, 16, 24, 32 and 48px steps. Start with 8px between a label and its detail, 16px between a headline and copy, 24px inside a content block and 32px between sections. Apply the same spacing to repeated content."},
+          {"type": "paragraph", "text": "For newsletters, start with a centered 600px maximum content width that shrinks to the screen, one main column and 16-24px side padding. Stack optional columns on phones. Check at 320px and 390px without horizontal scrolling. This is an email layout recommendation, not the website's feed width. [5]"}
+        ]},
+        {"title": "Keep the brand and images legible", "blocks": [
+          {"type": "paragraph", "text": "Use the light wordmark with near-black letters and the bright lime tower. Preserve its 4:1 proportions and leave at least 16px of clear space at typical newsletter sizes. Use an approved raster export for email, with explicit display dimensions; use roughly twice the display resolution for a crisp image."},
+          {"type": "paragraph", "text": "Give informative images short, useful alt text and decorative images empty alt text. Keep headlines, prices, captions and calls to action as live text. Avoid placing reading copy directly on a busy photograph. Make sure the message still works when images are blocked."}
+        ]}
+      ]
+    },
+    {
+      "title": "Buttons links and interaction states",
+      "sections": [
+        {"title": "Primary and secondary actions", "blocks": [
+          {"type": "table", "headers": ["Element", "Light-mode treatment"], "widths": [1.5, 5.0], "rows": [
+            ["Primary button", "Fill #0F0F0F, label #BEFC4F. Website hover fill #343841. Use a clear verb such as Explore the stories."],
+            ["Secondary link", "Text #7553C7. Underline inline links so color is not the only cue. Keep Skip unadorned to match onboarding."],
+            ["Selected choice", "Keep the light background and dark label; use a #875FE7 outline. Onboarding answer and topic choices have no selection checkmark."],
+            ["Progress", "Current step has a #669900 ring and dark number. Completed step has a #669900 fill and white check. Future steps stay neutral."],
+            ["Answers widget", "Sparkles and suggested-question pill strokes are #875FE7. The widget frame and resting input edge remain #D1D5DB."],
+            ["Disabled control", "Use the shared muted treatment. Clearly indicate unavailability; do not reuse it for an enabled action."]
+          ]},
+          {"type": "paragraph", "text": "Use one visually dominant action per content block. For newsletter links styled as buttons, use a generous clickable area, at least 44px high as a design target. Email buttons do not need a hover effect to communicate their purpose. Keep keyboard focus visible on the website."}
+        ]},
+        {"title": "Check contrast on the final color pair", "blocks": [
+          {"type": "paragraph", "text": "WCAG AA calls for 4.5:1 for normal text, 3:1 for large text (24 CSS px regular or about 18.7px bold), and 3:1 for visual information needed to identify controls and states. Color must not be the only signal. [2-4]"},
+          {"type": "table", "kind": "contrast", "headers": ["Pair", "Ratio", "Use"], "widths": [3.1, 0.65, 2.75], "rows": [
+            ["#343841 on #F5F7F9", "10.94:1", "Readable heading or body text"],
+            ["#7553C7 on #F5F7F9", "5.12:1", "Normal text links"],
+            ["#875FE7 on #F5F7F9", "4.06:1", "Icons and outlines; fails normal-text 4.5:1"],
+            ["#669900 on #F5F7F9", "3.19:1", "Progress shapes; fails normal-text 4.5:1"],
+            ["#BEFC4F on #0F0F0F", "15.72:1", "Primary button label"],
+            ["#FFFFFF on #669900", "3.43:1", "Progress check icon; not small reading copy"]
+          ]},
+          {"type": "paragraph", "text": "Ratios are calculated for solid, fully opaque colors. The quiet #D1D5DB border is decorative; use a stronger boundary such as #697182 when the edge is necessary to identify a field. Existing site exceptions are not a blanket accessibility approval. Recheck gradients, photos, opacity and client color changes."}
+        ]}
+      ]
+    },
+    {
+      "title": "Apply the system to newsletters",
+      "sections": [
+        {"title": "A practical newsletter recipe", "blocks": [
+          {"type": "numbered", "items": [
+            "Set the email surround to #F5F7F9 and the main content area to #FFFFFF. Use a fluid, centered 600px maximum layout.",
+            "Place the light wordmark at the top. Follow it with one main headline in #343841, a short introduction in #0F0F0F and a relevant image when useful.",
+            "Build story blocks with a live headline, short description and descriptive purple link. Keep thumbnail crops and spacing consistent across repeated blocks.",
+            "Add a near-black primary action with a lime label. Use 24px horizontal space around the label and at least a 44px clickable height.",
+            "Finish with sender details, preferences and a working unsubscribe link using the sending platform's required fields. Keep this copy readable and its links underlined."
+          ]}
+        ]},
+        {"title": "Translate web styling into email-safe HTML", "blocks": [
+          {"type": "paragraph", "text": "Use your email platform's supported blocks or a tested table-based template. Put essential colors, font sizes and spacing inline. Use the literal hex values in this guide instead of copying the website stylesheet: Gmail removes CSS custom properties and does not support color-mix values. Avoid JavaScript, website forms and layouts that depend on CSS grid or flex. [5-6]"},
+          {"type": "paragraph", "text": "Use Arial/Helvetica fallbacks, hosted image files and meaningful text links. If an icon font is unavailable, use a tested image with appropriate alt text or omit a decorative icon. A rounded button may render with square corners in some clients; its label and contrast must still work."}
+        ]},
+        {"title": "Design for the recipient's theme", "blocks": [
+          {"type": "paragraph", "text": "The website preserves a visitor's light or dark theme when entering onboarding. An email is rendered by the recipient's app, which may adjust its colors. Website theme storage cannot control that app. Treat this guide as the intended light appearance and test the same email in dark mode as well. [6]"},
+          {"type": "paragraph", "text": "Check that the wordmark remains visible, button labels keep their contrast and image edges do not create awkward blocks after color changes. Do not assume a theme meta tag or media query works everywhere. Record any email-client exception with the template so the next editor can reproduce it."}
+        ]},
+        {"title": "Use a clear content order", "blocks": [
+          {"type": "paragraph", "text": "Recommended order: wordmark, headline, short introduction, main story, primary action, supporting stories, then the legal and preferences footer. Keep the main purpose understandable from the live text alone. Use a descriptive subject and preview text that matches the message."}
+        ]}
+      ]
+    },
+    {
+      "title": "Review before publishing",
+      "sections": [
+        {"title": "Design and content checks", "blocks": [
+          {"type": "bullets", "items": [
+            "Confirm the light wordmark, near-black/lime primary button and darker purple text links match this guide.",
+            "Measure contrast for every text/background pair. Do not use bright lime or progress green for small text on a light surface.",
+            "Check hierarchy, consistent spacing, readable supporting copy and one clear main action. Keep essential content as live text.",
+            "Review alt text, descriptive links, visible keyboard focus on web pages and a sensible reading order. Check that state changes have a cue beyond color."
+          ]}
+        ]},
+        {"title": "Email production checks", "blocks": [
+          {"type": "bullets", "items": [
+            "Send a test from the actual sending platform. Inspect Gmail web and mobile, Apple Mail and Outlook versions used by your audience, including classic Outlook for Windows when relevant.",
+            "Review light mode, dark mode, mobile widths, image blocking and fallback fonts. Confirm there is no clipped text or horizontal scrolling.",
+            "Click every destination and test the unsubscribe and preferences links. Confirm the subject, preview text and plain-text alternative.",
+            "Keep a dated copy of the final HTML, client screenshots and any known exceptions with the campaign template. Browser previews alone do not validate email-client rendering."
+          ]},
+          {"type": "paragraph", "text": "This edition documents the December 4, 2026 prototype. Email-client testing remains part of each template's release process; this document does not certify an untested campaign or the entire website as accessible."}
+        ]},
+        {"title": "Sources and maintenance", "blocks": [
+          {"type": "paragraph", "text": "Product values come from feed.css, the light wordmark asset and the onboarding and Answers components in the public prototype. When a design-system decision changes, update this guide and its downloadable copies together. Technical references below were checked on December 4, 2026."},
+          {"type": "sources"}
+        ]}
+      ]
+    }
+  ],
+  "sources": [
+    {"id": "1", "label": "Trend Hunter design system and current product tokens", "url": "https://ecastillo-productdesigner.github.io/TrendHunter/design-system/index.html#light-mode"},
+    {"id": "2", "label": "W3C WCAG 2.2 Contrast Minimum", "url": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html"},
+    {"id": "3", "label": "W3C WCAG 2.2 Non-text Contrast", "url": "https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html"},
+    {"id": "4", "label": "W3C WCAG 2.2 Use of Color", "url": "https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html"},
+    {"id": "5", "label": "Mailchimp Limitations of HTML Email", "url": "https://mailchimp.com/help/limitations-of-html-email/"},
+    {"id": "6", "label": "Google Gmail CSS support and dark theme behavior", "url": "https://developers.google.com/workspace/gmail/design/css"}
+  ]
+}
