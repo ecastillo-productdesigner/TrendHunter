@@ -345,7 +345,7 @@ template = template.replace('<article class="ds-panel ds-component"><h3>Fields a
 template = template.replace('__MOMENTUM_RISING__', momentum_markup()).replace('__MOMENTUM_FALLING__', momentum_markup('falling'))
 
 replacements = {'GENERATED_DATE':built_label, 'GENERATED_MONTH':built_at.strftime('%B %Y'), 'TRENDING':trending, 'EXPLORE':explore, 'COUNT':str(len(tokens)), 'SPACING':spacing, 'PALETTE':palette, 'TYPES':types, 'RADIUS':radius, 'STROKES':strokes, 'ICONS':icon_gallery, 'AVATARS':(Path(__file__).parent / 'components' / 'avatars.html').read_text(), 'BUTTONS':button_gallery, 'LAYOUT':layout, 'MOTION':motion, 'CARD':card}
-template = template.replace('<a href="#colors">Colors</a>', '<a href="#colors">Colors</a><a href="#light-mode">Light Mode</a>')
+template = template.replace('<a href="#tokens">All tokens</a>', '<a href="#tokens">All tokens</a><a href="#light-mode">Light Mode Guide</a>')
 template = template.replace('<section id="typography"', build_light_mode_reference() + '\n<section id="typography"')
 template = template.replace('guide.css?v=complete-reference-4', 'guide.css?v=light-mode-guide-5')
 template = template.replace('guide.js?v=complete-reference-3', 'guide.js?v=light-mode-guide-4')
