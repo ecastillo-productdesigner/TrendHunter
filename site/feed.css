@@ -4,6 +4,7 @@
 =========================== */
 :root {
   --size-onboarding-step-node: calc(var(--icon-size-md) + var(--spacing-component-sm));
+  --buttons-primary-label-on-dark: #BEFC4F;
   /* Color — Background */
   --color-background-surface: #0F0F0F;
   --color-background-surface-raised: #0F0F0F;
@@ -494,10 +495,10 @@
   --buttons-secondary-label: #343841;
   --buttons-secondary-bg-hover: #D1D5DB; /* not in Figma yet: one step darker than the default fill */
   --share-focus-color: var(--color-border-focus);
-  /* Light-theme green controls share the theme accent. */
-  --buttons-primary-bg-default: var(--color-accent-foreground);
-  --buttons-primary-bg-hover: color-mix(in srgb, var(--color-accent-foreground) 85%, var(--color-text-on-media));
-  --buttons-primary-text-default: var(--color-icon-inverse);
+  /* Light-theme primary CTAs: near-black surface with the bright brand lime label. */
+  --buttons-primary-bg-default: var(--color-icon-inverse);
+  --buttons-primary-bg-hover: var(--color-background-bg-overlay);
+  --buttons-primary-text-default: var(--buttons-primary-label-on-dark);
   --bookmark-icon-active: var(--color-accent-foreground);
   --article-bookmark-active: var(--color-accent-foreground);
   --profile-bookmark-active: var(--color-accent-foreground);
@@ -524,10 +525,10 @@
   --article-link: var(--color-text-body-link);
   --article-link-underline: currentColor;
 
-  /* Sign-in CTAs — from the light-mode Continue button: buttons/primary/bg and buttons/primary/label */
-  --auth-cta-bg: var(--color-accent-foreground);     /* Send me a sign-in link / Continue */
-  --auth-cta-label: var(--color-icon-inverse);  /* Dark label on the light-theme green fill. */
-  --auth-link: #0F0F0F;
+  /* Sign-in CTAs share the same primary treatment as onboarding and the feed. */
+  --auth-cta-bg: var(--buttons-primary-bg-default);
+  --auth-cta-label: var(--buttons-primary-text-default);
+  --auth-link: color-mix(in srgb, var(--color-background-callout) 85%, var(--color-icon-inverse));
   --buttons-primary-bg-disabled: rgba(0, 0, 0, 0.1); /* #0000001A */
 
   /* One-time code: the square waiting for input is lime.700, the others #D1D5DB */
@@ -543,7 +544,7 @@
 
   --checkbox-icon-checked: #0F0F0F;
   --checkbox-icon-default: #0F0F0F;
-  --checkbox-check-mark: var(--color-accent-foreground);    /* lime.500 check inside the black box */
+  --checkbox-check-mark: var(--color-text-on-media); /* White check inside the near-black box. */
 
   /* Page accents, green controls, saved bookmarks and quote rules use the darker green.
      Their surfaces remain dark while accent roles follow the selected theme. */
@@ -2148,6 +2149,7 @@ a.story-lockup:hover .story-lockup-headline {
 .account-menu-badge { flex: 0 0 auto; padding: 0; border: 0; border-radius: var(--radius-md); background: transparent; cursor: pointer; }
 .account-menu-badge .badge-medal { width: var(--icon-size-2xl); height: var(--icon-size-2xl); }
 .account-menu-badge[data-earned="false"] .badge-medal { --badge-color: var(--color-text-tertiary); }
+:root[data-theme="light"] .account-menu-badge[data-earned="false"] .badge-medal { --badge-color: var(--color-text-primary); --badge-medal-surface: var(--color-background-surface); }
 .account-menu-badge:hover { filter: brightness(1.15); }
 .account-menu-badge:focus-visible, .account-menu-edit:focus-visible, .account-menu-badge-help a:focus-visible { outline: var(--stroke-focus) solid var(--color-border-focus); outline-offset: var(--spacing-component-xs); }
 .account-menu-greeting { min-width: 0; font: var(--type-editorial-h3); color: var(--color-text-primary); overflow-wrap: anywhere; }
@@ -2398,6 +2400,7 @@ a.drawer-heading:hover {
 .trend-answers {
   min-width: 0;
 }
+:root[data-theme="light"] .trend-answers { --color-border-focus: var(--color-background-callout); }
 
 @media (width < 960px) {
   .trend-answers {
@@ -2430,6 +2433,8 @@ a.drawer-heading:hover {
   mask: url("assets/feed/icon-answers-sparkles.svg") center / contain no-repeat;
   -webkit-mask: url("assets/feed/icon-answers-sparkles.svg") center / contain no-repeat;
 }
+
+:root[data-theme="light"] .answers-sparkle { background-color: var(--color-background-callout); }
 
 .answers-heading .answers-sparkle { background-color: currentColor; }
 
@@ -2663,6 +2668,7 @@ html[data-auth="signed-in"] .feed-guest-account-slot { display: none; }
 
 /* Onboarding — shared topics, connected progress, answer and collection pills. */
 .page-onboarding { display: flex; flex-direction: column; min-height: 100vh; }
+:root[data-theme="light"] .page-onboarding { --color-border-focus: var(--color-background-callout); }
 .onboarding-site-header { padding-inline: var(--spacing-layout-lg); }
 .page-onboarding [hidden] { display: none !important; }
 .onboarding-site-header nav { position: relative; min-height: calc(var(--icon-size-2xl) + var(--spacing-component-ms) * 2); align-items: center; display: flex; justify-content: center; padding-block: var(--spacing-component-ms); border-bottom: var(--stroke-default) solid var(--color-border-default); }
@@ -2670,7 +2676,7 @@ html[data-auth="signed-in"] .feed-guest-account-slot { display: none; }
 .onboarding-brand { display: inline-flex; }
 .onboarding-brand img { width: var(--layout-wordmark-width); height: var(--layout-wordmark-height); }
 .onboarding { width: 100%; max-width: calc(var(--layout-answers-page-width) + var(--spacing-layout-lg) * 2); margin: var(--spacing-page-2xl) auto; padding-inline: var(--spacing-layout-lg); scroll-margin-top: var(--spacing-layout-lg); }
-.onboarding-progress { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; max-width: var(--layout-answers-page-width); margin-inline: auto; margin-bottom: var(--spacing-page-2xl); padding: 0; list-style: none; }
+.onboarding-progress { --buttons-primary-bg-default: var(--color-accent-foreground); --buttons-primary-text-default: var(--color-icon-inverse); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; max-width: var(--layout-answers-page-width); margin-inline: auto; margin-bottom: var(--spacing-page-2xl); padding: 0; list-style: none; }
 .onboarding-progress > li { position: relative; min-width: 0; }
 .onboarding-progress > li:not(:last-child)::after { content: ''; position: absolute; top: calc(var(--size-onboarding-step-node) / 2); inset-inline-start: calc(50% + var(--size-onboarding-step-node) / 2 + var(--spacing-component-sm)); inset-inline-end: calc(-50% + var(--size-onboarding-step-node) / 2 + var(--spacing-component-sm)); height: var(--stroke-default); background: var(--buttons-tertiary-border); }
 .onboarding-progress > li[data-complete="true"]::after { background: var(--buttons-primary-bg-default); }
@@ -2678,9 +2684,10 @@ html[data-auth="signed-in"] .feed-guest-account-slot { display: none; }
 .onboarding-step-node { display: grid; place-items: center; flex: none; width: var(--size-onboarding-step-node); height: var(--size-onboarding-step-node); border: var(--stroke-default) solid var(--buttons-tertiary-border); border-radius: var(--radius-circle); background: var(--color-background-surface); color: var(--color-text-dim); font: var(--type-weight-regular) var(--type-size-14)/var(--type-utility-helper-line-height) var(--type-font-body); }
 .onboarding-step-label { min-height: var(--type-line-height-ui-sm); line-height: var(--type-line-height-ui-sm); }
 .onboarding-step[data-complete="true"] .onboarding-step-node { background: var(--buttons-primary-bg-default); border-color: var(--buttons-primary-bg-default); color: var(--buttons-primary-text-default); }
+:root[data-theme="light"] .onboarding-step[data-complete="true"] .onboarding-step-node { color: var(--color-text-on-media); }
 .onboarding-step[aria-current] .onboarding-step-node { border: var(--stroke-focus) solid var(--color-border-focus); color: var(--color-text-body-link); }
 .onboarding-step[aria-current] .onboarding-step-label { color: var(--color-text-primary); font-weight: var(--type-weight-medium); }
-:root[data-theme="light"] .onboarding-step[aria-current] .onboarding-step-node { color: var(--color-text-primary); }
+:root[data-theme="light"] .onboarding-step[aria-current] .onboarding-step-node { border-color: var(--color-accent-foreground); color: var(--color-text-primary); }
 .onboarding-step:disabled { cursor: default; }
 .onboarding-progress-check { display: block; width: var(--icon-size-sm); height: var(--icon-size-sm); background: currentColor; mask: url("assets/predictions/check.svg") center / contain no-repeat; -webkit-mask: url("assets/predictions/check.svg") center / contain no-repeat; }
 .onboarding-heading { display: flex; flex-direction: column; gap: var(--spacing-component-xs); align-items: center; text-align: center; max-width: var(--layout-answers-page-width); margin-inline: auto; }
@@ -2701,6 +2708,7 @@ html[data-auth="signed-in"] .feed-guest-account-slot { display: none; }
 .onboarding-continue { min-height: var(--layout-auth-button-height); gap: var(--spacing-component-ms); }
 .onboarding-skip, .onboarding-edit { display: inline-flex; justify-content: center; align-items: center; min-height: var(--icon-size-2xl); font: var(--type-body); color: var(--color-text-body-link); text-decoration: underline; text-underline-offset: var(--stroke-weight-2); cursor: pointer; }
 .onboarding-skip { text-decoration: none; }
+:root[data-theme="light"] .onboarding-skip { color: var(--auth-link); }
 .onboarding-skip:hover, .onboarding-edit:hover { color: var(--color-text-primary); }
 .onboarding-note { max-width: var(--layout-login-width); }
 .onboarding-secondary { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-component-sm); }
@@ -2755,7 +2763,7 @@ html[data-account-setup] body > :not(.account-setup) { visibility: hidden; }
 .account-setup[open] { display: grid; place-items: center; }
 .account-setup::backdrop { background: var(--color-background-surface); }
 .account-setup-content { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-layout-xl); width: 100%; max-width: var(--layout-login-width); text-align: center; }
-.account-setup-rings { width: min(100%, calc(var(--avatar-size-xl) * 2)); height: auto; overflow: visible; color: var(--buttons-primary-bg-default); }
+.account-setup-rings { width: min(100%, calc(var(--avatar-size-xl) * 2)); height: auto; overflow: visible; color: var(--color-accent-foreground); }
 .account-setup-guide { stroke: var(--color-border-default); stroke-width: var(--stroke-hairline); }
 .account-setup-ring { stroke: currentColor; stroke-width: var(--stroke-default); transform-origin: center; animation: account-setup-ripple var(--motion-account-setup) linear infinite; vector-effect: non-scaling-stroke; }
 .account-setup-ring--two { animation-delay: calc(var(--motion-account-setup) / -2); }
@@ -5340,6 +5348,8 @@ body:has(.auth-prompt[open]) {
   color: var(--auth-cta-label);
   cursor: pointer;
 }
+
+:root[data-theme="light"] .auth-button--primary:not(:disabled):not([aria-disabled="true"]):hover { background-color: var(--buttons-primary-bg-hover); }
 
 .auth-button--primary:disabled,
 .auth-button--primary[aria-disabled="true"] {

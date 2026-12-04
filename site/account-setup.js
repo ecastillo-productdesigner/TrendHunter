@@ -11,6 +11,10 @@
     pending = handoff.path === location.pathname;
     if (pending && Number.isFinite(handoff.visibleUntil)) visibleUntil = Math.min(handoff.visibleUntil, Date.now() + 8000);
     if (pending) {
+      // Carry the appearance actually displayed on the previous page, including
+      // when its saved preference was unavailable or out of date.
+      if (handoff.theme === 'light') root.dataset.theme = 'light';
+      else if (handoff.theme === 'dark') delete root.dataset.theme;
       sessionStorage.removeItem(KEY);
     }
   } catch {}
@@ -29,7 +33,7 @@
         <circle class="account-setup-ring account-setup-ring--two" cx="80" cy="80" r="12"/>
         <circle class="account-setup-dot" cx="80" cy="80" r="6"/>
       </svg>
-      <div class="account-setup-copy" role="status" aria-live="polite"><h1 id="account-setup-heading">Setting up your account</h1><p>Getting your hunt ready.</p></div>
+      <div class="account-setup-copy" role="status" aria-live="polite"><h1 id="account-setup-heading">Setting up your account</h1><p>Getting your hunt ready</p></div>
       <div class="account-setup-recovery" hidden><p>This is taking longer than expected.</p><button class="button-primary" type="button" data-setup-retry>Try again</button><button class="onboarding-skip" type="button" data-setup-back>Back</button></div>
       ${preview ? '<button class="onboarding-skip" type="button" data-setup-preview-close>Back to onboarding</button>' : ''}
     </div>`;
@@ -40,7 +44,7 @@
     panel.addEventListener('close', hide);
     panel.querySelector('[data-setup-preview-close]')?.addEventListener('click', () => location.assign('onboarding.html#topics'));
     panel.querySelector('[data-setup-retry]').addEventListener('click', () => {
-      try { sessionStorage.setItem(KEY, location.pathname); } catch {}
+      try { sessionStorage.setItem(KEY, JSON.stringify({ path: location.pathname, visibleUntil, theme: root.dataset.theme === 'light' ? 'light' : 'dark' })); } catch {}
       location.reload();
     });
     panel.querySelector('[data-setup-back]').addEventListener('click', () => location.assign('onboarding.html#review'));
@@ -66,9 +70,11 @@
     if (url.origin !== location.origin) throw new Error('Setup navigation must stay within this prototype.');
     const duration = Math.max(0, Math.min(Number(minimumDuration) || 0, 8000));
     visibleUntil = Date.now() + duration;
+    const theme = root.dataset.theme === 'light' ? 'light' : 'dark';
+    try { localStorage.setItem('theme', theme); } catch {}
     let carried = false;
     try {
-      sessionStorage.setItem(KEY, JSON.stringify({ path: url.pathname, visibleUntil }));
+      sessionStorage.setItem(KEY, JSON.stringify({ path: url.pathname, visibleUntil, theme }));
       carried = true;
     } catch {}
     show();
