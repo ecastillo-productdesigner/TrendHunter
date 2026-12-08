@@ -140,7 +140,7 @@ window.visualViewport?.addEventListener('scroll', scheduleCurrentSection, { pass
 document.fonts.ready.then(scheduleCurrentSection);
 scheduleCurrentSection();
 
-fetch('tokens.json')
+fetch('tokens.json', { cache: 'no-store' })
   .then(response => {
     if (!response.ok) throw new Error('Token inventory is unavailable');
     return response.json();

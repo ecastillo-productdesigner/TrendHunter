@@ -93,7 +93,7 @@ window.DSTokenHandoff = (() => {
     details.dataset.ready = 'loading';
     const target = details.querySelector('.ds-token-spec-body');
     try {
-      handoff ||= fetch('handoff.json').then(response => {
+      handoff ||= fetch('handoff.json', { cache: 'no-store' }).then(response => {
         if (!response.ok) throw new Error('Source references could not load');
         return response.json();
       }).catch(error => { handoff = undefined; throw error; });
