@@ -1,0 +1,691 @@
+/* Trend Hunter product tokens. Retain selectors and media conditions. */
+
+:root {
+  --size-onboarding-step-node: calc(var(--icon-size-md) + var(--spacing-component-sm));
+  --buttons-primary-label-on-dark: #BEFC4F;
+  --color-background-surface: #0F0F0F;
+  --color-background-surface-raised: #0F0F0F;
+  --color-background-callout: #875FE7;
+  --color-background-bg-overlay: #343841;
+  --color-black: #000000;
+  --badge-medal-accent: #BEFC4F;
+  --badge-medal-surface: #343841;
+  --size-badge-popup-icon: 144px;
+  --size-badge-popup-icon-compact: 80px;
+  --size-badge-award-preview: 144px;
+  --auth-prompt-heading: #FFFFFF;
+  --auth-prompt-footer-text: #9AA4B2;
+  --auth-prompt-icon: #D1D5DB;
+  --auth-prompt-subtitle: #D1D5DB;
+  --auth-prompt-secondary-bg: rgba(255, 255, 255, 0.1);
+  --auth-prompt-secondary-label: #D1D5DB;
+  --edit-profile-bg: #343841;
+  --edit-profile-border: rgba(255, 255, 255, 0.25);
+  --edit-profile-heading: #FFFFFF;
+  --edit-profile-label: #9AA4B2;
+  --edit-profile-value: #F5F7F9;
+  --edit-profile-badge-bg: #D1D5DB;
+  --edit-profile-badge-icon: #0F0F0F;
+  --edit-profile-focus: #BEFC4F;
+  --edit-profile-save-bg: #BEFC4F;
+  --edit-profile-save-label: #0F0F0F;
+  --edit-profile-save-bg-disabled: #E9FBC5;
+  --edit-profile-save-label-disabled: #9AA4B2;
+  --toast-bg: #343841;
+  --toast-border: rgba(255, 255, 255, 0.25);
+  --toast-label: #D1D5DB;
+  --toast-icon-success: #BEFC4F;
+  --toast-icon-close: #D1D5DB;
+  --settings-fab-bg: #343841;
+  --settings-fab-bg-hover: #697182;
+  --settings-fab-border: rgba(255, 255, 255, 0.25);
+  --settings-fab-icon: #F5F7F9;
+  --settings-fab-focus: #BEFC4F;
+  --settings-panel-bg: #343841;
+  --settings-panel-text: #FFFFFF;
+  --feature-announcement-bg: #34D399;
+  --feature-announcement-text: #0F0F0F;
+  --hunter-digest-complete-hover: #BEFC4F;
+  --prediction-results-art-accent: #BEFC4F;
+  --color-accent-foreground: #BEFC4F;
+  --color-border-default: rgba(255, 255, 255, 0.25);
+  --color-border-glass: rgba(255, 255, 255, 0.15);
+  --color-border-focus: var(--color-accent-foreground);
+  --color-border-on-topic: #875FE7;
+  --color-white-10: rgba(255, 255, 255, 0.1);
+  --color-text-primary: #FFFFFF;
+  --color-text-body: #F5F7F9;
+  --color-text-secondary: #E5E7EB;
+  --color-text-dim: #9AA4B2;
+  --color-text-tertiary: #D1D5DB;
+  --color-text-accent: #A3FC03;
+  --color-text-on-topic: #875FE7;
+  --color-text-body-link: var(--color-accent-foreground);
+  --color-topic-beauty: #86D5A3;
+  --color-topic-home-living: #34D399;
+  --color-topic-food-drink: #C8B9FD;
+  --color-topic-wellness: #A98EEB;
+  --color-topic-family-parenting: #875FE7;
+  --color-topic-tech: #9333EA;
+  --color-topic-fitness: #818CF8;
+  --color-topic-culture: #FDE047;
+  --color-topic-travel: #F041FF;
+  --color-recommendation: #697182;
+  --color-content-new: #EF4444;
+  --topic-tile-background: #1F1F1F;
+  --topic-selected-label: #0F0F0F;
+  --topic-selected-label-on-purple: #FFFFFF;
+  --color-scrim: rgba(0, 0, 0, 0.3);
+  --color-text-on-media: #FFFFFF;
+  --color-icon-on-media: #D1D5DB;
+  --color-overlay-video: rgba(0, 0, 0, 0.45);
+  --color-shadow-soft: rgba(0, 0, 0, 0.25);
+  --color-shadow-strong: rgba(0, 0, 0, 0.5);
+  --color-icon-avatar: #875FE7;
+  --color-icon-default: #D1D5DB;
+  --color-icon-signal: #BEFC4F;
+  --color-icon-signal-secondary: #FD4D13;
+  --trend-up-icon: var(--color-accent-foreground);
+  --color-interest-rising: var(--color-accent-foreground);
+  --color-interest-falling: var(--prediction-vote-out);
+  --trend-up-icon-outline: transparent;
+  --bookmark-icon-active: #BEFC4F;
+  --share-focus-color: var(--color-border-focus);
+  --article-bookmark-active: #BEFC4F;
+  --nav-profile-icon: #D1D5DB;
+  --nav-profile-icon-active: #BEFC4F;
+  --checkbox-icon-checked: #BEFC4F;
+  --checkbox-icon-default: var(--color-icon-default);
+  --checkbox-check-mark: transparent;
+  --profile-bookmark-active: #BEFC4F;
+  --filter-tab-active: var(--color-border-focus);
+  --contributor-tab-active: var(--filter-tab-active);
+  --profile-bio-more: var(--color-text-body-link);
+  --profile-bio-link: var(--color-text-body-link);
+  --icon-selected-outline: transparent;
+  --body-quote-line: #BEFC4F;
+  --color-icon-inverse: #0F0F0F;
+  --color-icon-dim: #D1D5DB;
+  --color-text-inverse: #0F0F0F;
+  --buttons-primary-bg-default: #BEFC4F;
+  --buttons-primary-text-default: #0F0F0F;
+  --buttons-primary-bg-hover: #D8FF8F;
+  --buttons-primary-bg-disabled: #E9FBC5;
+  --buttons-primary-label-disabled: #9AA4B2;
+  --auth-cta-bg: #BEFC4F;
+  --auth-cta-label: #0F0F0F;
+  --auth-link: var(--color-text-body-link);
+  --article-link: var(--color-text-body-link);
+  --article-link-underline: currentColor;
+  --form-bg: #FFFFFF;
+  --form-border-default: #D1D5DB;
+  --form-border-focus: var(--color-border-focus);
+  --form-label-input-text: #D1D5DB;
+  --form-border-error: var(--otc-border-error);
+  --form-text-error: var(--otc-border-error);
+  --otc-squares: #FFFFFF;
+  --otc-border-focus: var(--color-border-focus);
+  --otc-border-error: #EF4444;
+  --otc-label: #343841;
+  --otc-border: rgba(255, 255, 255, 0.25);
+  --buttons-tertiary-bg: #0F0F0F;
+  --buttons-tertiary-bg-hover: rgba(255, 255, 255, 0.15);
+  --buttons-tertiary-border: rgba(255, 255, 255, 0.15);
+  --buttons-tertiary-label: #D1D5DB;
+  --buttons-tertiary-bg-secondary: #0F0F0F;
+  --buttons-tertiary-border-secondary: rgba(255, 255, 255, 0.15);
+  --buttons-tertiary-label-secondary: #D1D5DB;
+  --buttons-secondary-bg: rgba(255, 255, 255, 0.1);
+  --buttons-secondary-border: rgba(255, 255, 255, 0.25);
+  --buttons-secondary-label: #D1D5DB;
+  --buttons-secondary-bg-hover: rgba(255, 255, 255, 0.15);
+  --buttons-secondary-border-focus: var(--color-border-focus);
+  --buttons-sign-in-bg: #FFFFFF;
+  --buttons-sign-in-label: #0F0F0F;
+  --buttons-sign-in-bg-hover: #E5E7EB;
+  --collection-list-background: #0F0F0F;
+  --collection-list-heading: #E5E7EB;
+  --collection-list-icon: #BEFC4F;
+  --trend-list-background: #0F0F0F;
+  --trend-card-primary-text: #FFFFFF;
+  --trend-card-secondary-text: #F5F7F9;
+  --trend-card-icon: #D1D5DB;
+  --trend-card-bookmark-active: #BEFC4F;
+  --trend-card-signal: #BEFC4F;
+  --prediction-card-background-card: #875FE7;
+  --prediction-shortcut-bg-hover: #FFFFFF;
+  --prediction-shortcut-label-hover: #875FE7;
+  --prediction-card-background-onboarding-card: #343841;
+  --prediction-card-border: rgba(255, 255, 255, 0.25);
+  --prediction-card-secondary-copy: #343841;
+  --prediction-card-button: #BEFC4F;
+  --prediction-card-button-hover: #D8FF8F;
+  --predictions-panel-heading: #E5E7EB;
+  --predictions-panel-card-text: #F5F7F9;
+  --prediction-card-text: #E5E7EB;
+  --prediction-vote-in: #BEFC4F;
+  --prediction-vote-in-text: #343841;
+  --prediction-vote-out: #EF4444;
+  --prediction-vote-out-icon: #FD4D13;
+  --prediction-skip: #0F0F0F;
+  --prediction-button-bg: #0F0F0F;
+  --prediction-button-label: #F5F7F9;
+  --prediction-button-border: rgba(255, 255, 255, 0.15);
+  --prediction-card-copy: #FFFFFF;
+  --prediction-card-pill-bg: var(--color-white-10);
+  --prediction-card-more: currentColor;
+  --prediction-results-heading: #E5E7EB;
+  --prediction-results-text: #FFFFFF;
+  --prediction-results-item: #F5F7F9;
+  --prediction-results-divider: var(--color-border-default);
+  --prediction-results-button-bg: rgba(255, 255, 255, 0.1);
+  --prediction-results-button-label: #FFFFFF;
+  --prediction-badge-in: #BEFC4F;
+  --prediction-badge-out: #FD4D13;
+  --prediction-badge-label: #000000;
+  --type-font-display: 'Barlow Condensed', sans-serif;
+  --type-font-body: 'Inter', sans-serif;
+  --type-font-mono: 'Courier New', monospace;
+  --type-size-10: 10px;
+  --type-size-12: 12px;
+  --type-size-14: 14px;
+  --type-size-16: 16px;
+  --type-size-18: 18px;
+  --type-size-24: 24px;
+  --type-size-28: 28px;
+  --type-size-32: 32px;
+  --type-size-40: 40px;
+  --type-size-54: 54px;
+  --type-weight-light: 300;
+  --type-weight-regular: 400;
+  --type-weight-medium: 500;
+  --type-weight-bold: 700;
+  --type-weight-extrabold: 800;
+  --type-weight-black: 900;
+  --type-line-height-ui-xs: 17px;
+  --type-line-height-ui-sm: 18px;
+  --type-line-height-ui-md: 19px;
+  --type-line-height-ui-lg: 22px;
+  --type-line-height-display-md: 28px;
+  --type-line-height-display-lg: 36px;
+  --type-utility-helper-line-height: 20px;
+  --type-letter-spacing-button: 0.018em;
+  --type-editorial-h5-letter-spacing: -0.01em;
+  --type-editorial-eyebrow-letter-spacing: 0.02em;
+  --type-page-masthead: var(--type-weight-extrabold) var(--type-size-40)/var(--type-line-height-display-lg) var(--type-font-display);
+  --type-card-headline: var(--type-weight-extrabold) var(--type-size-28)/var(--type-line-height-display-md) var(--type-font-display);
+  --type-topic-label: var(--type-weight-extrabold) var(--type-size-16)/var(--type-line-height-ui-sm) var(--type-font-display);
+  --type-section-heading: var(--type-weight-light) var(--type-size-18)/var(--type-line-height-ui-lg) var(--type-font-display);
+  --type-section-heading-bold: var(--type-weight-bold) var(--type-size-18)/var(--type-line-height-ui-lg) var(--type-font-display);
+  --type-mobile-prediction-heading: var(--type-section-heading);
+  --type-body: var(--type-weight-regular) var(--type-size-16)/var(--type-line-height-ui-lg) var(--type-font-body);
+  --type-button-label: var(--type-weight-bold) var(--type-size-16)/var(--type-line-height-ui-sm) var(--type-font-display);
+  --type-collection-label: var(--type-weight-bold) var(--type-size-14)/var(--type-line-height-ui-xs) var(--type-font-display);
+  --type-helper: var(--type-weight-regular) var(--type-size-12)/var(--type-utility-helper-line-height) var(--type-font-body);
+  --type-editorial-h2: var(--type-weight-extrabold) var(--type-size-32)/var(--type-line-height-display-md) var(--type-font-display);
+  --type-editorial-h3: var(--type-weight-medium) var(--type-size-24)/normal var(--type-font-display);
+  --type-editorial-h4: var(--type-weight-regular) var(--type-size-18)/normal var(--type-font-display);
+  --type-editorial-h5: var(--type-weight-bold) var(--type-size-18)/normal var(--type-font-display);
+  --type-editorial-h6: var(--type-weight-light) var(--type-size-16)/normal var(--type-font-display);
+  --type-editorial-eyebrow: var(--type-weight-bold) var(--type-size-14)/normal var(--type-font-display);
+  --type-editorial-body: var(--type-weight-regular) var(--type-size-16)/var(--type-line-height-ui-md) var(--type-font-body);
+  --type-detail-h1: var(--type-weight-extrabold) var(--type-size-40)/normal var(--type-font-display);
+  --type-detail-prediction: var(--type-weight-extrabold) var(--type-size-54)/normal var(--type-font-display);
+  --type-detail-button: var(--type-weight-black) var(--type-size-16)/normal var(--type-font-display);
+  --type-detail-button-sm-weight: var(--type-weight-bold);
+  --type-detail-badge-size: var(--type-size-10);
+  --type-utility: var(--type-weight-regular) var(--type-size-16)/var(--type-line-height-ui-md) var(--type-font-body);
+  --type-utility-helper: var(--type-helper);
+  --spacing-component-xs: 4px;
+  --spacing-component-sm: 8px;
+  --spacing-component-ms: 12px;
+  --spacing-layout-md: 16px;
+  --spacing-layout-lg: 24px;
+  --spacing-layout-xl: 32px;
+  --spacing-page-2xl: 48px;
+  --radius-x-sm: 2px;
+  --radius-sm: 4px;
+  --radius-md: 10px;
+  --radius-lg: 32px;
+  --radius-xl: 40px;
+  --radius-full: 100px;
+  --avatar-radius-soft: 2px;
+  --avatar-radius-full: 100px;
+  --radius-circle: 50%;
+  --size-signal-compact: 80px;
+  --avatar-size-lg: 96px;
+  --avatar-size-xl: 140px;
+  --stroke-hairline: 0.5px;
+  --stroke-default: 1px;
+  --stroke-weight-2: 2px;
+  --stroke-thick: 3px;
+  --stroke-weight-6: 6px;
+  --stroke-focus: 2px;
+  --icon-size-sm: 16px;
+  --icon-size-md: 20px;
+  --icon-size-xs: 12px;
+  --icon-size-lg: 24px;
+  --icon-size-xl: 32px;
+  --icon-size-2xl: 48px;
+  --icon-size-trend: 12px;
+  --size-image-thumbnail-width: 128px;
+  --size-image-thumbnail-height: 125px;
+  --size-image-story-compact: 48px;
+  --layout-image-thumbnail-ratio: 128 / 125;
+  --layout-desktop-left: 373px;
+  --layout-feed-width: 482px;
+  --layout-page-max: 1464px;
+  --layout-page-gutter: 12px;
+  --layout-nav-height: 61px;
+  --layout-header-height: var(--layout-nav-height);
+  --layout-wordmark-width: calc(var(--layout-wordmark-height) * 4);
+  --layout-wordmark-height: 26px;
+  --layout-video-landscape-ratio: 16 / 9;
+  --layout-trend-card-ratio: 434 / 772;
+  --layout-trend-card-content-right: 28%;
+  --layout-link-underline-offset: 4px;
+  --layout-sheet-max-width: 640px;
+  --layout-predictions-stack-width: 341px;
+  --layout-predictions-stack-height: 419px;
+  --layout-prediction-card-width: 280px;
+  --layout-prediction-card-height: 376px;
+  --layout-prediction-art-ratio: 4 / 5;
+  --layout-prediction-compact-card-width: 360px;
+  --layout-prediction-compact-card-height: 253px;
+  --layout-prediction-compact-stack-width: 398px;
+  --layout-prediction-compact-stack-height: 312px;
+  --layout-prediction-card-copy-width: 256px;
+  --layout-prediction-button-width: 232px;
+  --layout-prediction-tilt-back: 10deg;
+  --layout-prediction-tilt-middle: 5deg;
+  --layout-prediction-vote-width: 120px;
+  --layout-prediction-vote-height: 53px;
+  --layout-prediction-card-perspective: 1200px;
+  --layout-prediction-clock-width: 13px;
+  --layout-prediction-clock-height: 16px;
+  --layout-toast-gap: 48px;
+  --layout-profile-width: 440px;
+  --layout-profile-call-width: 128px;
+  --layout-share-menu-width: 176px;
+  --layout-story-share-size: 30px;
+  --layout-filter-tab-gap: 20px;
+  --layout-drawer-item-indent: 5px;
+  --size-drawer-width: 340px;
+  --size-auth-prompt-width: 472px;
+  --layout-auth-button-height: 50px;
+  --layout-auth-button-gap: 10px;
+  --layout-auth-provider-logo: 18px;
+  --layout-auth-email-icon-height: 16px;
+  --layout-login-width: 376px;
+  --layout-otc-digit-width: 56px;
+  --layout-otc-width: 479px;
+  --layout-terms-width: 419px;
+  --layout-settings-fab-size: 48px;
+  --layout-nav-profile-glyph: 16px;
+  --layout-edit-profile-width: 419px;
+  --layout-avatar-badge-size: 30px;
+  --layout-avatar-badge-inset: 10px;
+  --layout-settings-panel-gap: var(--spacing-layout-md);
+  --layout-settings-panel-two-line-height: 14px;
+  --layout-answers-input-height: 40px;
+  --layout-answers-chip-height: 40px;
+  --layout-answers-edge-fade: 24px;
+  --layout-answers-mobile-gutter: 20px;
+  --layout-answers-mobile-chip-height: 36px;
+  --motion-answers-ticker: 22s;
+  --motion-comparison-enter: 500ms;
+  --motion-comparison-split: 650ms;
+  --motion-comparison-stagger: 70ms;
+  --layout-answers-page-width: 820px;
+  --answers-page-bg: #000000;
+  --auth-email-bg-hover: rgba(255, 255, 255, 0.15);
+  --layout-terms-checkbox-offset: 1px;
+  --motion-hover: 150ms;
+  --motion-activity-seen: 600ms;
+  --motion-momentum-change: 1200ms;
+  --motion-momentum-refresh: 10000ms;
+  --motion-account-setup: 4000ms;
+  --motion-video-feedback: 900ms;
+  --motion-video-navigation: 650ms;
+  --motion-ease-video-navigation: cubic-bezier(0.4, 0, 0.2, 1);
+  --motion-badge-celebration: 2500ms;
+  --motion-toast-enter: 450ms;
+  --motion-toast-exit: 200ms;
+  --motion-feature-dismiss: 300ms;
+  --motion-feature-dismiss-scale: 1.06;
+  --motion-feature-dismiss-blur: 4px;
+  --motion-ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-drawer: 350ms;
+  --motion-sheet: 400ms;
+  --motion-card-settle: 200ms;
+  --motion-card-shift: 50ms;
+  --motion-card-nudge: 150ms;
+  --motion-card-fly: 460ms;
+  --motion-results-fade: 400ms;
+  --motion-card-enter: 1200ms;
+  --motion-card-enter-stagger: 320ms;
+  --motion-card-enter-blur: 4px;
+  --motion-ease-card-enter: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --motion-ease-card-settle: cubic-bezier(0.3, 0, 0.5, 0.9);
+  --motion-ease-card-fly: cubic-bezier(0.37, 0, 0.63, 1);
+  --motion-card-flip: 600ms;
+  --motion-ease-card-flip: cubic-bezier(0.45, 0, 0.2, 1);
+}
+
+:root[data-theme="light"] {
+  --color-accent-foreground: #669900;
+  --topic-tile-background: var(--buttons-secondary-bg);
+  --color-background-surface: #F5F7F9;
+  --answers-page-bg: #FFFFFF;
+  --color-background-surface-raised: rgba(255, 255, 255, 0.75);
+  --color-border-default: #D1D5DB;
+  --color-border-glass: #E5E7EB;
+  --color-text-primary: #343841;
+  --color-text-body: #0F0F0F;
+  --color-text-secondary: #000000;
+  --color-text-dim: #343841;
+  --color-icon-default: #697182;
+  --color-icon-signal: var(--color-accent-foreground);
+  --buttons-tertiary-bg: #F5F7F9;
+  --buttons-tertiary-border: #D1D5DB;
+  --buttons-tertiary-label: #343841;
+  --predictions-panel-heading: #0F0F0F;
+  --color-text-tertiary: #343841;
+  --color-text-inverse: #000000;
+  --color-icon-dim: #9AA4B2;
+  --buttons-secondary-bg: #E5E7EB;
+  --buttons-secondary-border: #D1D5DB;
+  --buttons-secondary-label: #343841;
+  --buttons-secondary-bg-hover: #D1D5DB;
+  --share-focus-color: var(--color-border-focus);
+  --buttons-primary-bg-default: var(--color-icon-inverse);
+  --buttons-primary-bg-hover: var(--color-background-bg-overlay);
+  --buttons-primary-text-default: var(--buttons-primary-label-on-dark);
+  --bookmark-icon-active: var(--color-accent-foreground);
+  --article-bookmark-active: var(--color-accent-foreground);
+  --profile-bookmark-active: var(--color-accent-foreground);
+  --nav-profile-icon-active: var(--color-accent-foreground);
+  --body-quote-line: var(--color-accent-foreground);
+  --trend-list-background: rgba(255, 255, 255, 0.25);
+  --collection-list-background: transparent;
+  --collection-list-heading: #343841;
+  --nav-profile-icon: #697182;
+  --color-text-accent: var(--color-accent-foreground);
+  --filter-tab-active: var(--color-accent-foreground);
+  --contributor-tab-active: var(--color-accent-foreground);
+  --profile-bio-more: var(--color-accent-foreground);
+  --profile-bio-link: var(--color-accent-foreground);
+  --icon-selected-outline: #343841;
+  --trend-up-icon-outline: #343841;
+  --article-link: var(--color-text-body-link);
+  --article-link-underline: currentColor;
+  --auth-cta-bg: var(--buttons-primary-bg-default);
+  --auth-cta-label: var(--buttons-primary-text-default);
+  --auth-link: color-mix(in srgb, var(--color-background-callout) 85%, var(--color-icon-inverse));
+  --buttons-primary-bg-disabled: rgba(0, 0, 0, 0.1);
+  --otc-border: #D1D5DB;
+  --prediction-results-heading: #343841;
+  --prediction-results-text: #697182;
+  --prediction-results-item: #0F0F0F;
+  --prediction-results-divider: var(--color-border-default);
+  --prediction-results-button-bg: rgba(0, 0, 0, 0.1);
+  --prediction-results-button-label: #343841;
+  --checkbox-icon-checked: #0F0F0F;
+  --checkbox-icon-default: #0F0F0F;
+  --checkbox-check-mark: var(--color-text-on-media);
+  --trend-card-icon: #F5F7F9;
+  --prediction-badge-in: var(--color-accent-foreground);
+  --edit-profile-save-bg: var(--color-accent-foreground);
+  --edit-profile-save-label: var(--color-icon-inverse);
+  --edit-profile-focus: var(--color-accent-foreground);
+  --badge-medal-accent: var(--color-accent-foreground);
+  --toast-icon-success: var(--color-accent-foreground);
+  --settings-fab-focus: var(--color-accent-foreground);
+  --collection-list-icon: var(--color-accent-foreground);
+  --trend-card-bookmark-active: var(--color-accent-foreground);
+  --trend-card-signal: var(--color-accent-foreground);
+  --prediction-card-button: var(--color-accent-foreground);
+  --prediction-vote-in: var(--color-accent-foreground);
+  --color-border-on-topic: var(--color-accent-foreground);
+  --color-text-on-topic: var(--color-accent-foreground);
+  --prediction-card-button-hover: var(--buttons-primary-bg-hover);
+  --prediction-card-secondary-copy: var(--color-icon-inverse);
+  --prediction-vote-in-text: var(--color-icon-inverse);
+}
+
+:is(.prediction-card, .prediction-outcome-reveal, .member-badge-dialog--medal,
+    .badge-award-stage, .auth-prompt, .edit-profile-modal, .thb2b-banner,
+    .trending-video-card, .trend-card--video, .article-video) {
+  --color-border-focus: var(--color-icon-signal);
+  --share-focus-color: var(--color-icon-signal);
+  --color-text-body-link: var(--color-icon-signal);
+}
+
+.collection-momentum {
+  --collection-momentum-color: var(--color-interest-rising);
+}
+
+.collection-momentum--falling {
+  --collection-momentum-color: var(--color-interest-falling);
+}
+
+.collection-momentum-track {
+  --momentum-lit: 25%;
+}
+
+.page-feed {
+  --layout-feed-tabs-height: calc(var(--spacing-layout-md) + var(--type-line-height-ui-sm) + var(--spacing-component-ms) + var(--stroke-thick) + var(--stroke-default));
+  --layout-header-height: calc(var(--layout-nav-height) + var(--layout-feed-tabs-height));
+}
+
+.video-viewer {
+  --video-viewer-controls-right: max(var(--spacing-layout-lg), calc((100vw - 100dvh * 9 / 16) / 2 - var(--icon-size-2xl) - var(--spacing-layout-lg)));
+}
+
+@media (max-width: 599px) {
+  .video-viewer {
+    --video-viewer-controls-right: var(--spacing-component-ms);
+  }
+}
+
+.trend-card--editorial {
+  --trend-card-primary-text: var(--color-text-primary);
+  --trend-card-secondary-text: var(--color-text-body);
+  --trend-card-bookmark-active: var(--bookmark-icon-active);
+}
+
+:is(.trend-card--editorial, .trending-video-story-actions) .trend-card-actions {
+  --trend-card-icon: var(--color-icon-default);
+}
+
+.trend-card--editorial .story-share {
+  --share-hover: var(--color-text-primary);
+  --share-focus-ring: var(--share-focus-color);
+}
+
+:is(.story-share, .prediction-share, .article-share, [data-answer-share], [data-share-menu]) {
+  --share-hover: var(--color-text-primary);
+  --share-focus-ring: var(--share-focus-color);
+}
+
+:is(.story-share, .prediction-share) {
+  --share-hover: var(--trend-card-primary-text);
+  --share-focus-ring: var(--color-border-focus);
+}
+
+.bookmark-icon {
+  --icon-mask: url("assets/feed/icon-bookmark.svg");
+}
+
+.bookmark-button[aria-pressed="true"] .bookmark-icon {
+  --icon-mask: url("assets/feed/icon-bookmark-filled.svg");
+}
+
+:root[data-theme="light"] .feed-complete-icon {
+  --color-icon-signal: var(--color-accent-foreground);
+  --icon-selected-outline: var(--color-accent-foreground);
+}
+
+.toast-icon {
+  --icon-mask: url("assets/feed/icon-toast-check.svg?v=2");
+}
+
+.toast-close-icon {
+  --icon-mask: url("assets/feed/icon-close.svg");
+}
+
+.drawer-close-icon {
+  --icon-mask: url("assets/feed/icon-close.svg");
+}
+
+.account-menu-badge[data-earned="false"] .badge-medal {
+  --badge-color: var(--color-text-tertiary);
+}
+
+:root[data-theme="light"] .account-menu-badge[data-earned="false"] .badge-medal {
+  --badge-color: var(--color-text-primary);
+  --badge-medal-surface: var(--color-background-surface);
+}
+
+:root[data-theme="light"] .trend-answers {
+  --color-border-focus: var(--color-background-callout);
+}
+
+.topic-tile[data-topic="beauty"] {
+  --topic-color: var(--color-topic-beauty);
+}
+
+.topic-tile[data-topic="home-living"] {
+  --topic-color: var(--color-topic-home-living);
+}
+
+.topic-tile[data-topic="food-drink"] {
+  --topic-color: var(--color-topic-food-drink);
+}
+
+.topic-tile[data-topic="wellness"] {
+  --topic-color: var(--color-topic-wellness);
+}
+
+.topic-tile[data-topic="family-parenting"] {
+  --topic-color: var(--color-topic-family-parenting);
+}
+
+.topic-tile[data-topic="tech"] {
+  --topic-color: var(--color-topic-tech);
+}
+
+.topic-tile[data-topic="fitness"] {
+  --topic-color: var(--color-topic-fitness);
+}
+
+.topic-tile[data-topic="culture"] {
+  --topic-color: var(--color-topic-culture);
+}
+
+.topic-tile[data-topic="travel"] {
+  --topic-color: var(--color-topic-travel);
+}
+
+:root[data-theme="light"] .page-onboarding {
+  --color-border-focus: var(--color-background-callout);
+}
+
+.onboarding-progress {
+  --buttons-primary-bg-default: var(--color-accent-foreground);
+  --buttons-primary-text-default: var(--color-icon-inverse);
+}
+
+.prediction-card--call {
+  --card-x: 0px;
+  --card-y: 0px;
+  --card-tilt: 0deg;
+}
+
+.prediction-card--call[data-depth="1"] {
+  --card-tilt: var(--layout-prediction-tilt-middle);
+}
+
+.prediction-card--call[data-depth="2"] {
+  --card-tilt: var(--layout-prediction-tilt-back);
+}
+
+.prediction-vote {
+  --prediction-hover-overlay: transparent;
+}
+
+.prediction-vote:hover {
+  --prediction-hover-overlay: var(--buttons-tertiary-bg-hover);
+}
+
+.prediction-result--comparison {
+  --profile-call-badge-size: calc(var(--type-line-height-ui-xs) + var(--spacing-component-sm) * 2);
+}
+
+.article-actions .bookmark-button[aria-pressed="false"] .bookmark-icon {
+  --icon-mask: url("assets/trend/masthead-bookmark.svg");
+}
+
+.article-video-actions {
+  --trend-card-icon: var(--color-icon-on-media);
+}
+
+.article-video-share {
+  --share-hover: var(--color-text-on-media);
+}
+
+@media (min-width: 600px) {
+  :root {
+    --layout-page-gutter: var(--spacing-layout-md);
+  }
+}
+
+@media (min-width: 960px) {
+  :root {
+    --layout-wordmark-height: 40px;
+  }
+}
+
+.trending-video-story-actions .trend-card-actions {
+  --trend-card-icon: var(--color-icon-on-media);
+}
+
+.collection-momentum[data-level="2"] .collection-momentum-track {
+  --momentum-lit: 50%;
+}
+
+.collection-momentum[data-level="3"] .collection-momentum-track {
+  --momentum-lit: 75%;
+}
+
+.collection-momentum[data-level="4"] .collection-momentum-track {
+  --momentum-lit: 100%;
+}
+
+.badge-medal {
+  --badge-color: var(--badge-medal-accent);
+}
+
+.member-badge-dialog--medal:not(.member-badge-dialog--collection)[open] {
+  --badge-detail-symbol-size: var(--size-badge-popup-icon);
+}
+
+@media (max-width: 599px) {
+  .member-badge-dialog--medal:not(.member-badge-dialog--collection)[open] {
+    --badge-detail-symbol-size: var(--size-badge-popup-icon-compact);
+  }
+}
+
+.trending-video-card {
+  --trend-card-primary-text: var(--color-text-on-media);
+  --trend-card-icon: var(--color-icon-on-media);
+  --trend-card-bookmark-active: var(--bookmark-icon-active);
+}
+
+.trend-card--editorial:not(.trend-card--mover) {
+  --story-start-row: 2;
+}
+
+.trend-card--editorial:not(.trend-card--mover):has(> .people-activity-label):has(> .collection-story-update) {
+  --story-start-row: 3;
+}

@@ -38,33 +38,22 @@ function renderTokens() {
   const query = searchInput.value.trim().toLowerCase();
   const category = categoryFilter.value;
   const visible = designTokens.filter(token => (!category || token.group === category)
-    && `${token.name} ${token.default} ${token.light} ${token.group} ${activeValue(token.name)}`.toLowerCase().includes(query));
+    && `${DSTokenHandoff.searchText(token)} ${activeValue(token.name)}`.toLowerCase().includes(query));
   tableBody.replaceChildren();
   const fragment = document.createDocumentFragment();
   for (const token of visible) {
     const row = document.createElement('tr');
     const nameCell = document.createElement('td');
-    const code = document.createElement('code');
-    code.textContent = token.name;
-    const group = document.createElement('span');
-    group.className = 'ds-token-group';
-    group.textContent = token.group;
-    nameCell.append(code, group);
+    const copy = document.createElement('button');
+    copy.type = 'button'; copy.className = 'ds-copy'; copy.dataset.copy = token.name;
+    copy.textContent = 'Copy CSS'; copy.setAttribute('aria-label', `Copy CSS reference var(${token.name})`);
+    nameCell.append(DSTokenHandoff.nameControl(token.name), copy, DSTokenHandoff.usage(token));
     row.append(nameCell);
-    for (const value of [token.default, token.light, activeValue(token.name)]) {
+    for (const value of token.kind === 'shared' ? [token.resolvedDark, token.resolvedLight, activeValue(token.name)] : ['See scope', 'See scope', token.kind === 'runtime' ? 'Runtime parameter' : 'Component-scoped']) {
       const cell = document.createElement('td');
       cell.textContent = value;
       row.append(cell);
     }
-    const action = document.createElement('td');
-    const copy = document.createElement('button');
-    copy.type = 'button';
-    copy.className = 'ds-copy';
-    copy.dataset.copy = token.name;
-    copy.textContent = 'Copy';
-    copy.setAttribute('aria-label', `Copy ${token.name}`);
-    action.append(copy);
-    row.append(action);
     fragment.append(row);
   }
   tableBody.append(fragment);
@@ -89,19 +78,19 @@ themeButton.addEventListener('click', () => {
 });
 
 document.addEventListener('click', async event => {
-  const copy = event.target.closest('[data-copy], [data-copy-value]');
+  const copy = event.target.closest('[data-copy], [data-copy-value], [data-copy-name], [data-copy-text], [data-copy-all-tokens]');
   if (!copy) return;
+  const value = copy.hasAttribute('data-copy-all-tokens') ? designTokens.map(token => token.name).join('\n') : copy.dataset.copyText ?? copy.dataset.copyName ?? copy.dataset.copyValue ?? `var(${copy.dataset.copy})`;
+  const message = copy.hasAttribute('data-copy-all-tokens') ? 'Copied all token names' : copy.hasAttribute('data-copy-text') ? 'Copied developer reference' : `Copied ${value}`;
   try {
-    await navigator.clipboard.writeText(copy.dataset.copyValue || `var(${copy.dataset.copy})`);
+    await navigator.clipboard.writeText(value);
     const status = document.getElementById('ds-copy-status');
-    status.textContent = `Copied ${copy.dataset.copyValue || copy.dataset.copy}`;
+    status.textContent = message;
     status.hidden = false;
     clearTimeout(copyTimeout);
     copyTimeout = setTimeout(() => { status.hidden = true; }, 2000);
   } catch {
-    const status = document.getElementById('ds-copy-status');
-    status.textContent = copy.dataset.copyValue ? `Copy this color: ${copy.dataset.copyValue}` : `Copy this token: ${copy.dataset.copy}`;
-    status.hidden = false;
+    DSTokenHandoff.fallback(value);
   }
 });
 
@@ -158,6 +147,7 @@ fetch('tokens.json')
   })
   .then(data => {
     designTokens = data.tokens;
+    DSTokenHandoff.init(data);
     for (const category of [...new Set(designTokens.map(token => token.group))].sort()) {
       const option = document.createElement('option');
       option.value = category;

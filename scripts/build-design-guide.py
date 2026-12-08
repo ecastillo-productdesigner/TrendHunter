@@ -12,6 +12,7 @@ from button_reference import build_button_reference
 from color_reference import build_color_reference
 from component_previews import build_dialog_previews, build_answer_preview, scoped
 from light_mode_reference import build_light_mode_reference
+from token_reference import enrich_token_reference, css_rules
 
 PROJECT = Path(__file__).resolve().parents[1] / 'site'
 OUT = PROJECT / 'design-system'
@@ -20,13 +21,12 @@ built_at = datetime.now(ZoneInfo('America/New_York'))
 built_date = built_at.date().isoformat()
 built_label = f'{built_at:%B} {built_at.day}, {built_at.year}'
 css = (PROJECT / 'feed.css').read_text()
-blocks = re.findall(r':root(?:\[data-theme="light"\])?\s*\{(.*?)\n\}', css, re.S)[:2]
-
-def declarations(block):
-    clean = re.sub(r'/\*.*?\*/', '', block, flags=re.S)
-    return dict(re.findall(r'(--[\w-]+)\s*:\s*([^;]+);', clean))
-
-base, light = map(declarations, blocks)
+base, light = {}, {}
+for rule in css_rules(css):
+    if rule['conditions']: continue
+    properties = {name: value for name, value in rule['declarations'] if name.startswith('--')}
+    if rule['selector'] == ':root': base.update(properties)
+    elif rule['selector'] == ':root[data-theme="light"]': light.update(properties)
 preview_rules = []
 for name in base:
     if name.startswith('--spacing-'):
@@ -58,6 +58,7 @@ palette = build_color_reference(base, light)
 type_rows = [
 ('Page masthead', 'masthead-title', 'The next big thing', 'Barlow Condensed', '40 / 36px', '800'),
 ('Card headline', 'trend-card-headline', 'Stay ahead of what comes next', 'Barlow Condensed', '28 / 28px', '800'),
+('Topic card label', 'topic-label', 'Health & Wellness', 'Barlow Condensed', '16 / 18px', '800'),
 ('Section heading', 'type-h4-caps', 'Predict the Next Trend', 'Barlow Condensed', '18 / 22px', '300'),
 ('Section heading bold', 'type-h4-caps', 'Skin longevity is reshaping beauty', 'Barlow Condensed', '18 / 22px', '700'),
 ('Mobile prediction heading', 'ds-mobile-prediction-heading type-h4-caps', 'Predict the Next Trend', 'Barlow Condensed', '18 / 22px', '300'),
@@ -66,7 +67,7 @@ type_rows = [
 ('Collection label', 'ds-collection-label', 'Mind and Body', 'Barlow Condensed', '14 / 17px', '700'),
 ('Helper copy', 'ds-helper-sample', 'Saved to your profile', 'Inter', '12 / 20px', '400'),
 ]
-type_tokens = ['--type-page-masthead','--type-card-headline','--type-section-heading','--type-section-heading-bold','--type-mobile-prediction-heading','--type-body','--type-button-label','--type-collection-label','--type-helper']
+type_tokens = ['--type-page-masthead','--type-card-headline','--type-topic-label','--type-section-heading','--type-section-heading-bold','--type-mobile-prediction-heading','--type-body','--type-button-label','--type-collection-label','--type-helper']
 def type_token_copy(token):
     return f'<div class="ds-type-token"><code>{token}</code><button class="ds-copy" data-copy="{token}" aria-label="Copy {token}">Copy</button></div>'
 
@@ -82,6 +83,8 @@ for (name, klass, sample, font, metrics, weight), token in zip(type_rows, type_t
         continue
     name, aliases = shared_type_roles.get(token, (name, []))
     copies = ''.join(type_token_copy(role) for role in [token, *aliases])
+    recipe = f'font: var({token});' + ('\ntext-transform: uppercase;' if token == '--type-topic-label' else '')
+    copies += f'<button type="button" class="ds-copy" data-copy-text="{html.escape(recipe, quote=True)}" aria-label="Copy {name} CSS style">Copy style</button>'
     types += f'<div class="ds-type-row"><div><h4>{name}</h4><p>{font}<br>{metrics} · Weight {weight}</p>{copies}</div><div class="ds-type-sample {klass}" style="font:var({token})">{sample}</div></div>'
 
 type_families = table(['Family', 'Token', 'Sample'], [
@@ -118,9 +121,8 @@ partial_types = table(['Reference', 'Supplied property', 'Token', 'Preview'], [
     ('Detail badge', 'Size 10px. Weight and line height were not shown.', type_token_copy('--type-detail-badge-size'), '<span style="font-size:var(--type-detail-badge-size)">BADGE LABEL</span>'),
 ])
 type_foundations = table(['Property', 'Value', 'Token'], [
-    ('Size', base[token], type_token_copy(token)) for token in ['--type-size-10', '--type-size-32', '--type-size-54']
-] + [
-    ('Letter spacing', base[token], type_token_copy(token)) for token in ['--type-editorial-h5-letter-spacing', '--type-editorial-eyebrow-letter-spacing']
+    (('Font weight' if token.startswith('--type-weight-') else 'Size' if token.startswith('--type-size-') else 'Line height' if 'line-height' in token else 'Letter spacing'), base[token], type_token_copy(token))
+    for token in base if token.startswith(('--type-size-', '--type-weight-', '--type-line-height-', '--type-letter-spacing-')) or token.endswith(('-letter-spacing', '-line-height'))
 ])
 types = ('<h3 class="ds-type-group-heading">Font families</h3>' + type_families
     + '<h3 class="ds-type-group-heading">App typography roles</h3><div class="ds-panel ds-type-list">' + types + '</div>'
@@ -350,5 +352,8 @@ template = template.replace('<section id="typography"', build_light_mode_referen
 template = template.replace('guide.css?v=complete-reference-4', 'guide.css?v=light-mode-guide-5')
 template = template.replace('guide.js?v=complete-reference-3', 'guide.js?v=light-mode-guide-4')
 for key,value in replacements.items(): template = template.replace('__'+key+'__',value)
+template = enrich_token_reference(template, css, base, light, OUT, PROJECT)
+template = template.replace('guide.css?v=light-mode-guide-5', 'guide.css?v=token-handoff-6').replace('guide.js?v=light-mode-guide-4', 'guide.js?v=token-handoff-5').replace('../feed.css?v=answers-widget-purple-20', '../feed.css?v=token-handoff-21')
+template = template.replace('<script src="guide.js?v=token-handoff-5"', '<script src="token-handoff.js?v=1" defer></script><script src="guide.js?v=token-handoff-5"')
 (OUT / 'index.html').write_text(template)
 print(f'Built guide with {len(tokens)} tokens, {len(light)} light overrides, and {icon_families} icon families and {icon_previews} state previews')

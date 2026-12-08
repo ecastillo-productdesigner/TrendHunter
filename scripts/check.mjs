@@ -25,6 +25,9 @@ for (const test of ['article-feedback', 'feature-announcement', 'feed-views', 'f
 const inventoryAudit = spawnSync('python3', [path.join(projectRoot, 'scripts/audit-design-system.py')], { encoding: 'utf8' });
 if (inventoryAudit.status !== 0) failures.push(inventoryAudit.stderr || 'Design-system inventory audit failed');
 else console.log(inventoryAudit.stdout.trim());
+const tokenReferenceAudit = spawnSync('python3', [path.join(projectRoot, 'scripts/test_token_reference.py')], { encoding: 'utf8' });
+if (tokenReferenceAudit.status !== 0) failures.push(tokenReferenceAudit.stdout + tokenReferenceAudit.stderr);
+else console.log('Token source parsing and conditional handoff passed');
 for (const file of await filesIn(outputRoot)) {
   if (file.endsWith('.js')) {
     const result = spawnSync(process.execPath, ['--check', file], { encoding: 'utf8' });

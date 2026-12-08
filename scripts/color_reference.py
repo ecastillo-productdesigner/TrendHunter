@@ -69,6 +69,11 @@ def build_color_reference(base, light):
                 ('--color-background-callout', 'Brand', 'Callouts', 'Purple')]
         for name in base:
             if not name.startswith('--color-'):
+                value = canonical(resolve(name, values))
+                if re.match(r'^(?:#[0-9A-Fa-f]{3,8}$|rgba?\(|hsla?\(|color-mix\(|transparent$|currentColor$)', value):
+                    if name == '--buttons-primary-bg-default': continue
+                    role = name.removeprefix('--').replace('-', ' ').capitalize()
+                    rows.append((name, 'Neutrals', role, role))
                 continue
             fallback = name.removeprefix('--color-').replace('-', ' ').capitalize()
             if name.startswith('--color-topic-'):
@@ -82,12 +87,13 @@ def build_color_reference(base, light):
         for token, group, role, fallback in rows:
             value = canonical(resolve(token, values))
             if value not in unique:
-                unique[value] = {'group': group, 'name': color_name(value, fallback), 'roles': []}
+                unique[value] = {'group': group, 'name': color_name(value, fallback), 'roles': [], 'tokens': []}
             item = unique[value]
             if PRIORITY[group] < PRIORITY[item['group']]:
                 item['group'] = group
             if role not in item['roles']:
                 item['roles'].append(role)
+            item['tokens'].append((token, role))
         groups = []
         for group in GROUPS:
             entries = [(value, item) for value, item in unique.items() if item['group'] == group]
@@ -95,7 +101,10 @@ def build_color_reference(base, light):
             for value, item in entries:
                 safe_value = html.escape(value, quote=True)
                 roles = html.escape(' · '.join(item['roles']))
-                cards.append(f'<article class="ds-swatch" data-color-value="{safe_value}"><div class="ds-swatch-color" style="background:{safe_value}"></div><div><h4>{html.escape(item["name"])}</h4><code class="ds-swatch-value">{safe_value}</code><button class="ds-copy" data-copy-value="{safe_value}" aria-label="Copy color {safe_value}">Copy</button><p class="ds-color-uses"><strong>Uses:</strong> {roles}</p></div></article>')
+                token_roles = ''.join(f'<li><span>{html.escape(role)}</span><code>{token}</code><button type="button" class="ds-copy" data-copy="{token}" aria-label="Copy CSS reference {token}">Copy CSS</button></li>' for token, role in item['tokens'])
+                count = len(item['tokens'])
+                primary_token = item['tokens'][0][0]
+                cards.append(f'<article class="ds-swatch" data-color-value="{safe_value}"><div class="ds-swatch-color" style="background:{safe_value}"></div><div><h4>{html.escape(item["name"])}</h4><code class="ds-swatch-value">{safe_value}</code><button class="ds-copy" data-copy-value="{safe_value}" aria-label="Copy color value {safe_value}">Copy value</button><div class="ds-swatch-primary-token"><code>{primary_token}</code><button type="button" class="ds-copy" data-copy="{primary_token}">Copy CSS</button></div><p class="ds-color-uses"><strong>Uses:</strong> {roles}</p><details class="ds-color-token-roles"><summary>All token roles ({count})</summary><ul>{token_roles}</ul></details></div></article>')
             group_id = theme + '-' + group.lower().replace(' ', '-')
             groups.append(f'<section class="ds-color-group" aria-labelledby="{group_id}"><h3 id="{group_id}">{group} <span>{len(entries)}</span></h3><div class="ds-palette">{"".join(cards)}</div></section>')
         themes.append(f'<div class="ds-color-theme" data-palette-theme="{theme}"><p class="ds-color-count">{len(unique)} unique colors · shared uses grouped together</p>{"".join(groups)}</div>')

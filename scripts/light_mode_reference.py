@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 DATA_PATH = Path(__file__).parent / 'data' / 'light-mode-guide.json'
+PALETTE_TOKENS = ['--color-background-surface', '--answers-page-bg', '--color-text-primary', '--color-text-body', '--auth-link', '--color-background-callout', '--color-accent-foreground', '--buttons-primary-label-on-dark', '--color-border-default', '--color-icon-default']
 
 
 def build_light_mode_reference():
@@ -34,8 +35,9 @@ def build_light_mode_reference():
                 elif kind == 'table':
                     if block.get('kind') == 'palette':
                         parts.append('<div class="ds-light-palette">')
-                        for role, color, usage in block['rows']:
-                            parts.append(f'<div class="ds-light-color"><span class="ds-light-color-chip" style="--sample-color:{color}" aria-hidden="true"></span><div><strong>{escape(role)}</strong><code>{color}</code><p>{escape(usage)}</p></div><button class="ds-copy" type="button" data-copy-value="{color}" aria-label="Copy {escape(role)} {color}">Copy</button></div>')
+                        for index, (role, color, usage) in enumerate(block['rows']):
+                            token = PALETTE_TOKENS[index]
+                            parts.append(f'<div class="ds-light-color"><span class="ds-light-color-chip" style="--sample-color:{color}" aria-hidden="true"></span><div><strong>{escape(role)}</strong><code>{color}</code><p>{escape(usage)}</p><code>{token}</code><button class="ds-copy" type="button" data-copy="{token}">Copy CSS</button></div><button class="ds-copy" type="button" data-copy-value="{color}" aria-label="Copy {escape(role)} {color}">Copy hex</button></div>')
                         parts.append('</div>')
                     else:
                         label = escape(section['title'])

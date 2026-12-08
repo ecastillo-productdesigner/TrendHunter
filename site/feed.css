@@ -279,6 +279,7 @@
   /* Typography — Copyable semantic roles (CSS font shorthand) */
   --type-page-masthead: var(--type-weight-extrabold) var(--type-size-40)/var(--type-line-height-display-lg) var(--type-font-display);
   --type-card-headline: var(--type-weight-extrabold) var(--type-size-28)/var(--type-line-height-display-md) var(--type-font-display);
+  --type-topic-label: var(--type-weight-extrabold) var(--type-size-16)/var(--type-line-height-ui-sm) var(--type-font-display);
   --type-section-heading: var(--type-weight-light) var(--type-size-18)/var(--type-line-height-ui-lg) var(--type-font-display);
   --type-section-heading-bold: var(--type-weight-bold) var(--type-size-18)/var(--type-line-height-ui-lg) var(--type-font-display);
   --type-mobile-prediction-heading: var(--type-section-heading);
@@ -2626,7 +2627,7 @@ html[data-auth="signed-in"] .feed-guest-account-slot { display: none; }
   cursor: pointer;
   transition: background-color var(--motion-hover) ease, border-color var(--motion-hover) ease, color var(--motion-hover) ease;
 }
-.topic-label { font: var(--type-weight-extrabold) var(--type-size-16)/var(--type-line-height-ui-sm) var(--type-font-display); text-transform: uppercase; }
+.topic-label { font: var(--type-topic-label); text-transform: uppercase; }
 .topic-icon {
   display: block;
   width: var(--icon-size-md);

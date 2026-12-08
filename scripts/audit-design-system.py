@@ -78,3 +78,48 @@ for klass, identifier in [('edit-profile-modal', 'ds-edit-profile-modal'), ('aut
     assert re.search(r'<dialog\b(?=[^>]*\bclass="'+klass+r'")(?=[^>]*\bid="'+identifier+r'")[^>]*>', page), f'Preview lost product styling: {identifier}'
 assert '__ANSWER_PREVIEW__' not in page and '__GENERATED_DATE__' not in page, 'Unresolved reference placeholder'
 print('DS consistency passed: grouped typography, archive, dialog labels, complete Answers layout, spacing, Sharp Eye and generated dates')
+
+# The developer handoff must cover actual declarations, component contexts and
+# token references. This prevents a visually current preview with stale names.
+from token_reference import css_rules, TOKEN, ReferenceNodes
+css = (project / 'feed.css').read_text()
+rules = list(css_rules(css))
+inventory = json.loads((guide / 'tokens.json').read_text())['tokens']
+by_name = {token['name']: token for token in inventory}
+assert len(by_name) == len(inventory), 'Duplicate token names'
+defined = {name for rule in rules for name, value in rule['declarations'] if name.startswith('--')}
+assert defined <= by_name.keys(), f'Unlisted CSS variables: {defined - by_name.keys()}'
+base_values, light_values = {}, {}
+for rule in rules:
+    if rule['conditions']: continue
+    properties = {name: value for name, value in rule['declarations'] if name.startswith('--')}
+    if rule['selector'] == ':root': base_values.update(properties)
+    elif rule['selector'] == ':root[data-theme="light"]': light_values.update(properties)
+for name, value in base_values.items():
+    assert by_name[name]['default'] == value, f'Stale default value for {name}'
+    assert by_name[name]['light'] == light_values.get(name, value), f'Stale light-theme value for {name}'
+assert set(TOKEN.findall(css)) <= by_name.keys(), 'Unlisted runtime or scoped token references'
+for rule in rules:
+    for name, value in rule['declarations']:
+        if not name.startswith('--'): continue
+        if rule['selector'] in (':root', ':root[data-theme="light"]') and not rule['conditions']: continue
+        definition = {'selector': rule['selector'], 'conditions': rule['conditions'], 'value': value}
+        assert definition in by_name[name]['scopes'], f'Missing component scope for {name}'
+handoff = json.loads((guide / 'handoff.json').read_text())
+panels = re.findall(r'data-token-spec="([^"]+)"', page)
+assert len(panels) == len(set(panels)), 'Duplicate token handoff panels'
+assert set(panels) == {entry['id'] for entry in handoff['entries']}, 'Unlisted component token handoff'
+for entry in handoff['entries']:
+    assert entry['anchor'] in reference.ids, f'Broken handoff anchor: {entry["anchor"]}'
+    assert entry['tokens'] and set(entry['tokens']) <= by_name.keys(), f'Unknown token in {entry["label"]}'
+    for index in entry['rules']:
+        assert set(handoff['rules'][index]['tokens']) <= set(entry['tokens']), f'Incomplete rule token dependencies in {entry["label"]}'
+for name in re.findall(r'data-copy="([^"]+)"', page):
+    assert name in by_name, f'Copy control references an undefined token {name}'
+for token in inventory:
+    if token['name'].startswith(('--type-weight-', '--type-size-', '--type-line-height-')):
+        assert f'data-copy="{token["name"]}"' in typography, f'Missing typography primitive {token["name"]}'
+assert 'font: var(--type-topic-label)' in css, 'Topic label semantic token is disconnected from the product'
+assert 'data-copy-text="font: var(--type-topic-label);' in typography, 'Topic label CSS recipe is missing'
+assert 'token-handoff.js' in page and 'tokens.css' in page, 'Missing copy helper or developer download'
+print(f'DS token handoff passed: {len(by_name)} names, {len(defined)} CSS variables, {len(panels)} component and foundation references')
