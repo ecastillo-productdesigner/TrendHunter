@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ONBOARDING_DRAFT_KEY, ONBOARDING_ANSWERS_KEY, ONBOARDING_QUESTION_GROUPS, TOPICS, cleanDraft, resetOnboardingDraft, readOnboardingAnswers, readOnboardingDraft, saveOnboardingDraft, onboardingCollections, completeOnboarding, onboardingSelectionCount, skipOnboardingStep, onboardingQuestion, onboardingMoreQuestion, onboardingQuestions, onboardingSteps, readOnboardingRoute, onboardingStepHash } from '../site/onboarding-state.js';
+import { ONBOARDING_DRAFT_KEY, ONBOARDING_ANSWERS_KEY, ONBOARDING_QUESTION_GROUPS, TOPICS, cleanDraft, resetOnboardingDraft, readOnboardingAnswers, readOnboardingDraft, saveOnboardingDraft, onboardingCollections, completeOnboarding, onboardingSelectionCount, skipOnboardingStep, onboardingQuestion, onboardingMoreQuestion, onboardingQuestions, onboardingSteps, topicQuestion, readOnboardingRoute, onboardingStepHash } from '../site/onboarding-state.js';
 import { onboardingHunts, onboardingArticles } from '../site/onboarding-hunts.js';
 import { FEED_URL, articleUrl } from '../site/onboarding-destinations.js';
 import { readFile, access } from 'node:fs/promises';
@@ -18,7 +18,7 @@ test('main onboarding preserves auth, feed interest and existing activity while 
   session.setItem('signed-in', 'true');
   session.setItem('prediction-calls', '{"retail-events":"in"}');
   session.setItem('saved-stories', '[{"id":"saved"}]');
-  assert.equal(completeOnboarding({ topics: ['tech'], answers: { 'open-tabs': 'few' }, collections: ['collection-ai-everyday-life.html'] }, storage, session), true);
+  assert.equal(completeOnboarding({ topics: ['tech'], answers: {}, collections: ['collection-ai-everyday-life.html'] }, storage, session), true);
   assert.equal(storage.getItem('trendhunter.onboarding-focus.v1'), '{"text":"AI gadgets","prompt":"daily-trend"}');
   assert.deepEqual(readFollowing(storage), ['maya-chen']);
   assert.deepEqual(readFollowedCollections(storage), ['collection-ai-everyday-life.html']);
@@ -140,7 +140,7 @@ test('personalized collection suggestions contain matches only and balance multi
   assert.ok(onboardingCollections(['culture']).some(item => item.href === 'collection.html'));
   assert.equal(onboardingCollections([]).length, 8);
 });
-test('every interest maps to exactly one of the supplied question groups', () => {
+test('feed interests still map to their curated question groups', () => {
   const expected = {
     wellness: 'wellness-try', beauty: 'mind-body-style', fitness: 'morning-routine',
     'food-drink': 'dinner-style', 'home-living': 'life-upgrade', tech: 'open-tabs', 'family-parenting': 'everyday-treat',
@@ -148,26 +148,26 @@ test('every interest maps to exactly one of the supplied question groups', () =>
   };
   assert.deepEqual(ONBOARDING_QUESTION_GROUPS.flatMap(group => group.topics).sort(), TOPICS.map(topic => topic.id).sort());
   for (const [topic, id] of Object.entries(expected)) {
-    const question = onboardingQuestion([topic]);
+    const question = topicQuestion([topic]);
     assert.equal(question.id, id, topic);
     assert.ok(question.options.length >= 4, 'each question has at least four answers');
   }
 });
 
-test('multiple interests produce just one stable question; majority wins and ties honor first selection', () => {
-  assert.equal(onboardingQuestion(['wellness', 'travel', 'tech', 'home-living']).id, 'open-tabs');
-  assert.equal(onboardingQuestion(['travel', 'wellness']).id, 'dream-trip');
-  assert.equal(onboardingQuestion(['wellness', 'travel']).id, 'wellness-try');
-  assert.equal(onboardingQuestion(['tech', 'tech', 'wellness', 'fitness', 'unknown']).id, 'wellness-try', 'duplicates cannot inflate a group');
+test('feed question selection still honors topic groups and selection order', () => {
+  assert.equal(topicQuestion(['wellness', 'travel', 'tech', 'home-living']).id, 'open-tabs');
+  assert.equal(topicQuestion(['travel', 'wellness']).id, 'dream-trip');
+  assert.equal(topicQuestion(['wellness', 'travel']).id, 'wellness-try');
+  assert.equal(topicQuestion(['tech', 'tech', 'wellness', 'fitness', 'unknown']).id, 'wellness-try', 'duplicates cannot inflate a group');
   const topics = ['travel', 'wellness', 'tech'];
-  assert.deepEqual(onboardingQuestion(topics), onboardingQuestion(JSON.parse(JSON.stringify(topics))), 'reload cannot reroll the question');
-  assert.equal(onboardingQuestion([]), null);
-  assert.equal(onboardingQuestion(['unknown']), null);
+  assert.deepEqual(topicQuestion(topics), topicQuestion(JSON.parse(JSON.stringify(topics))), 'reload cannot reroll the question');
+  assert.equal(topicQuestion([]), null);
+  assert.equal(topicQuestion(['unknown']), null);
 });
 
-test('About you and More about you replace the old question and collection pages and bypass skipped interests', () => {
+test('all four onboarding steps remain available when interests are skipped', () => {
   assert.deepEqual(onboardingSteps(['wellness']), ['topics', 'about-you', 'more-about-you', 'suggested-hunts']);
-  assert.deepEqual(onboardingSteps([]), ['topics', 'suggested-hunts']);
+  assert.deepEqual(onboardingSteps([]), ['topics', 'about-you', 'more-about-you', 'suggested-hunts']);
   assert.deepEqual(readOnboardingRoute('#collections'), { step: 'more-about-you', editingReview: false });
   assert.deepEqual(readOnboardingRoute('#collections/edit'), { step: 'more-about-you', editingReview: true });
   assert.deepEqual(readOnboardingRoute('#about-you/edit'), { step: 'about-you', editingReview: true });
@@ -179,43 +179,46 @@ test('About you and More about you replace the old question and collection pages
   }
 });
 
-test('only the applicable answer survives draft reload; removed vibe and free-text fields cannot leak into review', () => {
+test('only valid fixed answers survive draft reload; retired vibe and free-text fields cannot leak into review', () => {
   const storage = memory(), session = memory();
   saveOnboardingDraft({ topics: ['beauty'], answers: { 'mind-body-style': 'feel-good', 'everyday-treat': 'guilty', energy: 'cozy' }, focus: { text: 'Old free text', prompt: 'here-to' } }, session);
   assert.deepEqual(readOnboardingDraft(storage, session), { topics: ['beauty'], collections: [], answers: { 'mind-body-style': 'feel-good' } });
-  assert.equal(onboardingSelectionCount(readOnboardingDraft(storage, session), 'about-you'), 1);
+  assert.equal(onboardingSelectionCount(readOnboardingDraft(storage, session), 'more-about-you'), 1);
   assert.deepEqual(readOnboardingAnswers(storage), {}, 'unfinished answers are not committed');
   session.setItem(ONBOARDING_DRAFT_KEY, '{"topics":["tech"],"answers":{"energy":"cozy"},"focus":{"text":"Old response"}}');
   assert.deepEqual(readOnboardingDraft(storage, session).answers, {});
 });
 
-test('changing the winning interest group clears a stale answer, while compatible edits retain it', () => {
-  const draft = { topics: ['beauty'], answers: { 'mind-body-style': 'optimize' } };
-  assert.deepEqual(cleanDraft({ ...draft, topics: ['beauty', 'fitness'] }).answers, draft.answers);
-  assert.deepEqual(cleanDraft({ ...draft, topics: ['tech'] }).answers, {});
-  assert.deepEqual(cleanDraft({ ...draft, topics: [] }).answers, {});
-  assert.deepEqual(cleanDraft({ topics: ['travel'], answers: { 'experiences-style': 'invalid' } }).answers, {});
+test('fixed answers survive topic changes and skipped interests while invalid and retired answers are removed', () => {
+  const answers = { 'wellness-try': 'sleep-tape', 'mind-body-style': 'optimize' };
+  for (const topics of [[], ['tech'], ['travel'], ['beauty', 'fitness'], ['unknown']]) {
+    assert.deepEqual(cleanDraft({ topics, answers }).answers, answers);
+  }
+  assert.deepEqual(cleanDraft({ topics: ['travel'], answers: { ...answers, 'experiences-style': 'planner', 'open-tabs': 'few', unknown: 'value' } }).answers, answers);
+  assert.deepEqual(cleanDraft({ answers: { 'wellness-try': 'invalid', 'mind-body-style': 'invalid' } }).answers, {});
 });
 
-test('Skip clears its response and revalidates collection choices; skipping interests discards the dependent response', () => {
-  const draft = { topics: ['beauty'], collections: ['collection-biohackers-body.html'], answers: { 'mind-body-style': 'optimize' } };
+test('Skip clears only its own question; skipping interests preserves both fixed responses', () => {
+  const answers = { 'wellness-try': 'sleep-tape', 'mind-body-style': 'keep-simple' };
+  const draft = { topics: ['beauty'], collections: ['collection-sleep-medicine.html'], answers };
   const skipped = skipOnboardingStep(draft, 'about-you');
-  assert.deepEqual(skipped, { ...draft, answers: {}, collections: [] });
-  assert.deepEqual(draft.answers, { 'mind-body-style': 'optimize' }, 'skip does not mutate the previous draft');
-  assert.deepEqual(skipOnboardingStep(draft, 'topics'), { ...draft, topics: [], answers: {} });
-  assert.equal(onboardingSelectionCount({ answers: draft.answers }, 'about-you'), 0, 'an answer without matching interests is discarded');
+  assert.deepEqual(skipped.answers, { 'mind-body-style': 'keep-simple' });
+  assert.deepEqual(skipped.collections, []);
+  assert.deepEqual(skipOnboardingStep(draft, 'topics'), { ...draft, topics: [] });
+  assert.deepEqual(draft.answers, answers, 'Skip does not mutate the original draft');
+  assert.equal(onboardingSelectionCount({ answers }, 'about-you'), 1);
+  assert.equal(onboardingSelectionCount({ answers }, 'more-about-you'), 1);
 });
 
-test('completion persists one relevant answer, supports a changed group, and preserves a skipped matching answer', () => {
+test('completion persists fixed responses independently of topics and preserves earlier valid responses', () => {
   const storage = memory(), session = memory();
-  assert.equal(completeOnboarding({ topics: ['beauty'], answers: { 'mind-body-style': 'optimize' } }, storage, session), true);
-  assert.deepEqual(readOnboardingAnswers(storage), { 'mind-body-style': 'optimize' });
-  assert.equal(completeOnboarding({ topics: ['beauty', 'fitness'] }, storage, session), true);
-  assert.deepEqual(readOnboardingAnswers(storage), { 'mind-body-style': 'optimize' });
-  assert.equal(completeOnboarding({ topics: ['culture'], answers: { 'experiences-style': 'planner' } }, storage, session), true);
-  assert.deepEqual(readOnboardingAnswers(storage), { 'experiences-style': 'planner' });
+  const answers = { 'wellness-try': 'red-light', 'mind-body-style': 'balanced' };
+  assert.equal(completeOnboarding({ topics: ['travel'], answers }, storage, session), true);
+  assert.deepEqual(readOnboardingAnswers(storage), answers);
   assert.equal(completeOnboarding({ topics: ['tech'] }, storage, session), true);
-  assert.deepEqual(readOnboardingAnswers(storage), {}, 'a skipped different-group question cannot retain an unrelated answer');
+  assert.deepEqual(readOnboardingAnswers(storage), answers);
+  assert.equal(completeOnboarding({ topics: [], answers: { 'wellness-try': 'breathwork' } }, storage, session), true);
+  assert.deepEqual(readOnboardingAnswers(storage), { ...answers, 'wellness-try': 'breathwork' });
   storage.setItem(ONBOARDING_ANSWERS_KEY, '{not json');
   assert.deepEqual(readOnboardingAnswers(storage), {});
 });
@@ -248,7 +251,7 @@ test('removed Trendsetters links return to More about you and old draft writers 
 });
 
 
-test('all ten supplied questions are reachable and every answer maps only to existing collections', () => {
+test('all ten feed questions remain reachable and map only to existing collections', () => {
   assert.deepEqual(ONBOARDING_QUESTION_GROUPS.map(group => group.questions.length), [3, 4, 3]);
   const questions = ONBOARDING_QUESTION_GROUPS.flatMap(group => group.questions);
   assert.ok(questions.every(question => question.options.length >= 4), 'every question always offers at least four choices');
@@ -260,7 +263,7 @@ test('all ten supplied questions are reachable and every answer maps only to exi
   for (const group of ONBOARDING_QUESTION_GROUPS) {
     for (let mask = 1; mask < 2 ** group.topics.length; mask++) {
       const topics = group.topics.filter((_, i) => mask & (1 << i));
-      const question = onboardingQuestion(topics);
+      const question = topicQuestion(topics);
       reached.add(question.id);
       for (const [value, , matches] of question.options) {
         const answers = { [question.id]: value };
@@ -270,7 +273,8 @@ test('all ten supplied questions are reachable and every answer maps only to exi
         assert.ok(results.length >= 4, 'every answer offers at least four direct or related collections');
         assert.deepEqual(results.slice(0, matches.length).map(item => item.href), matches.map(slug => slug === 'group-friend-events' ? 'collection.html' : `collection-${slug}.html`), 'direct answer matches come first');
         const draft = cleanDraft({ topics, answers, collections: COLLECTIONS.map(item => item.href) });
-        assert.deepEqual(draft.collections, COLLECTIONS.filter(item => results.some(match => match.href === item.href)).map(item => item.href));
+        const canonical = onboardingCollections(topics, draft.answers);
+        assert.deepEqual(draft.collections, COLLECTIONS.filter(item => canonical.some(match => match.href === item.href)).map(item => item.href));
       }
     }
   }
@@ -320,7 +324,7 @@ test('Suggested Hunts replaces Great picks with four unique safe links for all a
   const sleep = onboardingHunts({ topics: ['wellness'], answers: { 'wellness-try': 'sleep-tape' }, collections: ['collection-sleep-medicine.html'] });
   assert.ok(sleep.some(hunt => /sleep/i.test(hunt.question)));
   const learning = onboardingHunts({ topics: ['culture', 'travel'], answers: { 'say-yes': 'learning' } });
-  assert.ok(learning.every(hunt => /learn|reading|book/i.test(hunt.question)));
+  assert.deepEqual(learning, onboardingHunts({ topics: ['culture', 'travel'] }));
 });
 
 
@@ -328,7 +332,8 @@ test('article alternatives reuse real matching stories and prioritize selected c
   for (const group of ONBOARDING_QUESTION_GROUPS) for (const question of group.questions) for (const [value] of question.options) {
     const draft = { topics: question.topics, answers: { [question.id]: value } };
     const stories = onboardingArticles(draft);
-    const matches = onboardingCollections(draft.topics, draft.answers).map(collection => collection.href);
+    const clean = cleanDraft(draft);
+    const matches = onboardingCollections(clean.topics, clean.answers).map(collection => collection.href);
     assert.equal(stories.length, 2);
     assert.equal(new Set(stories.map(story => story.href)).size, 2);
     assert.ok(stories.every(story => story.image && story.title && story.collections.some(href => matches.includes(href))));
@@ -350,48 +355,49 @@ test('explicit draft reset clears the onboarding draft and completion marker and
   assert.deepEqual(readFollowedCollections(storage), ['collection-solo-travel.html']);
 });
 
-test('every nonempty interest combination gets two distinct stable questions with four answers each', () => {
-  for (let mask = 1; mask < 2 ** TOPICS.length; mask++) {
+test('every possible interest combination and skip always shows the exact fixed questions and answers', () => {
+  const expected = [
+    { id: 'wellness-try', question: 'Which wellness trend do you want to try?', answers: ['Cold plunge', 'Red light therapy', 'Sleep tape', 'Breathwork'] },
+    { id: 'mind-body-style', question: 'Do you optimize everything, or just do what feels good?', answers: ['Optimize everything', 'Do what feels good', 'A bit of both', 'Keep it simple'] },
+  ];
+  for (let mask = 0; mask < 2 ** TOPICS.length; mask++) {
     const topics = TOPICS.filter((_, index) => mask & (1 << index)).map(topic => topic.id);
-    const [first, second] = onboardingQuestions(topics);
-    assert.equal(first.id, onboardingQuestion(topics).id);
-    assert.equal(second.id, onboardingMoreQuestion(topics).id);
-    assert.notEqual(first.id, second.id);
-    assert.equal(first.options.length, 4);
-    assert.equal(second.options.length, 4);
-    assert.deepEqual(onboardingQuestions(JSON.parse(JSON.stringify(topics))), [first, second]);
+    for (const selection of [topics, [...topics].reverse()]) {
+      const actual = onboardingQuestions(selection).map(question => ({ id: question.id, question: question.question, answers: question.options.map(([, label]) => label) }));
+      assert.deepEqual(actual, expected);
+      assert.equal(onboardingQuestion(selection).id, expected[0].id);
+      assert.equal(onboardingMoreQuestion(selection).id, expected[1].id);
+      assert.deepEqual(onboardingSteps(selection), ['topics', 'about-you', 'more-about-you', 'suggested-hunts']);
+    }
   }
-  assert.equal(onboardingMoreQuestion([]), null);
-  assert.equal(onboardingMoreQuestion(['beauty', 'tech']).id, 'open-tabs', 'another selected interest is covered');
-  assert.equal(onboardingMoreQuestion(['beauty']).group, 'Mind & Body', 'a single interest gets a related question');
+  assert.deepEqual(onboardingQuestions(['unknown']), onboardingQuestions([]));
 });
 
-test('two answers survive reload and completion, and Skip clears only its own question', () => {
+test('both fixed answers survive reload and completion and each Skip clears only its own response', () => {
   const storage = memory(), session = memory();
-  const answers = { 'mind-body-style': 'optimize', 'open-tabs': 'few' };
-  const draft = { topics: ['beauty', 'tech'], collections: [], answers };
+  const answers = { 'wellness-try': 'cold-plunge', 'mind-body-style': 'optimize' };
+  const draft = { topics: ['travel', 'tech'], collections: [], answers };
   assert.equal(saveOnboardingDraft(draft, session), true);
   assert.deepEqual(readOnboardingDraft(storage, session), draft);
   assert.equal(onboardingSelectionCount(draft, 'about-you'), 1);
   assert.equal(onboardingSelectionCount(draft, 'more-about-you'), 1);
   const firstSkipped = skipOnboardingStep(draft, 'about-you');
-  assert.deepEqual(firstSkipped.answers, { 'open-tabs': 'few' });
+  assert.deepEqual(firstSkipped.answers, { 'mind-body-style': 'optimize' });
   const secondSkipped = skipOnboardingStep(draft, 'more-about-you');
-  assert.deepEqual(secondSkipped.answers, { 'mind-body-style': 'optimize' });
+  assert.deepEqual(secondSkipped.answers, { 'wellness-try': 'cold-plunge' });
   assert.equal(onboardingSelectionCount(firstSkipped, 'about-you'), 0);
   assert.equal(onboardingSelectionCount(firstSkipped, 'more-about-you'), 1);
   assert.deepEqual(draft.answers, answers);
   assert.equal(completeOnboarding(draft, storage, session), true);
   assert.deepEqual(readOnboardingAnswers(storage), answers);
-  assert.deepEqual(readFollowedCollections(storage), [], 'question answers do not automatically follow collections');
-  assert.equal(completeOnboarding({ topics: draft.topics }, storage, session), true);
-  assert.deepEqual(readOnboardingAnswers(storage), answers, 'skipping preserves earlier matching saved responses');
-  assert.deepEqual(cleanDraft({ ...draft, topics: ['travel'] }).answers, {}, 'changing interests clears both stale answers');
+  assert.deepEqual(readFollowedCollections(storage), [], 'answers do not automatically follow collections');
+  assert.equal(completeOnboarding({ topics: [] }, storage, session), true);
+  assert.deepEqual(readOnboardingAnswers(storage), answers);
+  assert.deepEqual(cleanDraft({ ...draft, topics: [] }).answers, answers);
 });
 
 test('both answers influence recommendations, including when only More about you is answered', () => {
-  for (const topic of TOPICS) {
-    const topics = [topic.id];
+  for (const topics of [[], ...TOPICS.map(topic => [topic.id])]) {
     const [first, second] = onboardingQuestions(topics);
     for (const [firstValue, , firstMatches] of first.options) for (const [secondValue, , secondMatches] of second.options) {
       const answers = { [first.id]: firstValue, [second.id]: secondValue };
@@ -406,7 +412,7 @@ test('both answers influence recommendations, including when only More about you
       assert.equal(secondOnly[0].href, secondMatches[0] === 'group-friend-events' ? 'collection.html' : `collection-${secondMatches[0]}.html`);
     }
   }
-  const hunts = onboardingHunts({ topics: ['beauty', 'tech'], answers: { 'mind-body-style': 'optimize', 'open-tabs': 'few' } });
-  assert.ok(hunts.some(hunt => /AI/.test(hunt.question)));
+  const hunts = onboardingHunts({ topics: ['beauty', 'tech'], answers: { 'mind-body-style': 'optimize', 'wellness-try': 'cold-plunge' } });
+  assert.equal(hunts.length, 4);
   assert.ok(hunts.some(hunt => /wellness|health/i.test(hunt.question)));
 });

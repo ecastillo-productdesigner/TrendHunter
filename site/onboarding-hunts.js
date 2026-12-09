@@ -1,4 +1,4 @@
-import { cleanDraft, onboardingCollections } from './onboarding-state.js?v=main-onboarding-12';
+import { cleanDraft, onboardingCollections } from './onboarding-state.js?v=fixed-questions-13';
 import { COLLECTION_STORIES } from './collection-story-data.js';
 import { answerUrl } from './onboarding-destinations.js';
 

@@ -1,7 +1,7 @@
 import { FEED_URL, articleUrl } from './onboarding-destinations.js';
 import { aboutYouQuestionMarkup } from './about-you-question.js?v=1';
-import { TOPICS, STEPS, cleanDraft, readOnboardingDraft, saveOnboardingDraft, completeOnboarding, onboardingSelectionCount, skipOnboardingStep, onboardingQuestion, onboardingMoreQuestion, onboardingSteps, readOnboardingRoute, onboardingStepHash } from './onboarding-state.js?v=main-onboarding-12';
-import { onboardingHunts, onboardingArticles } from './onboarding-hunts.js?v=main-onboarding-12';
+import { TOPICS, STEPS, cleanDraft, readOnboardingDraft, saveOnboardingDraft, completeOnboarding, onboardingSelectionCount, skipOnboardingStep, onboardingQuestion, onboardingMoreQuestion, onboardingSteps, readOnboardingRoute, onboardingStepHash } from './onboarding-state.js?v=fixed-questions-13';
+import { onboardingHunts, onboardingArticles } from './onboarding-hunts.js?v=fixed-questions-13';
 
 const app = document.querySelector('[data-onboarding]');
 const progress = document.querySelector('[data-onboarding-progress]');
@@ -25,7 +25,7 @@ let editingReview = false;
 let finishing = false;
 const labels = { topics: 'Your interests', 'about-you': 'About you', 'more-about-you': 'More about you', 'suggested-hunts': 'Suggested Hunts' };
 const isQuestionStep = value => ['about-you', 'more-about-you'].includes(value);
-const questionForStep = value => value === 'more-about-you' ? onboardingMoreQuestion(draft.topics) : onboardingQuestion(draft.topics);
+const questionForStep = value => value === 'more-about-you' ? onboardingMoreQuestion() : onboardingQuestion();
 const topicTile = topic => `<button class="topic-tile" type="button" data-topic="${topic.id}" data-choice="topics" data-value="${topic.id}" aria-pressed="${draft.topics.includes(topic.id)}"><span class="topic-icon" aria-hidden="true">${topic.icon}</span><span class="topic-label">${escapeText(topic.name)}</span></button>`;
 function syncChoices() {
   for (const button of choices.querySelectorAll('[data-choice]')) button.setAttribute('aria-pressed', String(draft[button.dataset.choice].includes(button.dataset.value)));
@@ -51,13 +51,9 @@ function suggestedHunts() {
 }
 function render({ focus = true } = {}) {
   ({ step, editingReview } = readOnboardingRoute(location.hash));
-  if (isQuestionStep(step) && !questionForStep(step)) {
-    location.replace(onboardingStepHash('suggested-hunts'));
-    return;
-  }
   const canonicalHash = onboardingStepHash(step, { editingReview });
   if (location.hash !== canonicalHash) history.replaceState(null, '', canonicalHash);
-  const steps = onboardingSteps(draft.topics);
+  const steps = onboardingSteps();
   const index = steps.indexOf(step);
   furthest = Math.max(furthest, editingReview ? STEPS.length - 1 : STEPS.indexOf(step));
   app.dataset.step = step;
@@ -72,7 +68,7 @@ function render({ focus = true } = {}) {
     const skipped = passed && !complete;
     const state = current ? 'current' : complete ? 'complete' : skipped ? 'skipped' : 'upcoming';
     const description = current ? 'Current step' : complete ? 'Completed' : skipped ? 'Skipped' : 'Upcoming step';
-    const disabled = position > furthest || (isQuestionStep(item) && !questionForStep(item));
+    const disabled = position > furthest;
     return `<li data-state="${state}" data-complete="${complete}"><button type="button" class="onboarding-step" data-step="${item}" ${disabled ? 'disabled' : ''} ${current ? 'aria-current="step"' : ''} data-complete="${complete}" aria-label="${labels[item]}, ${description}"><span class="onboarding-step-node" aria-hidden="true">${complete ? '<span class="onboarding-progress-check"></span>' : position + 1}</span><span class="onboarding-step-label">${labels[item]}</span></button></li>`;
   }).join('');
   const copy = {
@@ -104,7 +100,7 @@ function render({ focus = true } = {}) {
 }
 function advance() {
   saveOnboardingDraft(draft, session);
-  const steps = onboardingSteps(draft.topics);
+  const steps = onboardingSteps();
   // Review edits revisit unanswered question pages without repeating a saved answer.
   const pending = ['about-you', 'more-about-you'].find(item => steps.includes(item)
     && STEPS.indexOf(item) > STEPS.indexOf(step) && !onboardingSelectionCount(draft, item));
@@ -136,7 +132,7 @@ choices.addEventListener('click', event => {
   const values = new Set(draft[button.dataset.choice]);
   if (values.has(button.dataset.value)) values.delete(button.dataset.value); else values.add(button.dataset.value);
   draft[button.dataset.choice] = [...values];
-  // A different interest group must not inherit an answer to another question.
+  // Validate stored choices without resetting the topic-independent answers.
   Object.assign(draft, cleanDraft(draft));
   saveOnboardingDraft(draft, session);
   syncChoices();

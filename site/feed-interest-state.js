@@ -1,4 +1,4 @@
-import { ONBOARDING_FOCUS_KEY, ONBOARDING_ANSWERS_KEY, ONBOARDING_QUESTION_GROUPS, TOPICS, cleanOnboardingFocus, cleanOnboardingAnswers, onboardingQuestion, onboardingQuestions, onboardingCollections } from './onboarding-state.js?v=main-onboarding-12';
+import { ONBOARDING_FOCUS_KEY, ONBOARDING_ANSWERS_KEY, ONBOARDING_QUESTION_GROUPS, TOPICS, cleanOnboardingFocus, cleanOnboardingAnswers, topicQuestion, onboardingQuestions, onboardingCollections } from './onboarding-state.js?v=fixed-questions-13';
 import { readSelectedTopics } from './feed-personalization.js?v=topics-9';
 
 export { ONBOARDING_FOCUS_KEY as MEMBER_INTEREST_KEY };
@@ -40,7 +40,7 @@ function questionContext(signedIn, stores) {
   try { ({ storage } = interestStore(signedIn, stores)); } catch {}
   const topics = signedIn ? readSelectedTopics(storage) : [];
   // This fallback chooses a general question, not an inferred topic preference.
-  const initial = onboardingQuestion(topics) || onboardingQuestion(['culture']);
+  const initial = topicQuestion(topics) || topicQuestion(['culture']);
   const group = ONBOARDING_QUESTION_GROUPS.find(group => group.label === initial.group);
   const pool = group.questions.map(question => ({ ...question, group: group.label }));
   let ui;
@@ -90,7 +90,7 @@ export function saveFeedAnswer(value, signedIn, stores = {}, displayedQuestion) 
   const history = { ...readObject(storage, historyKey), ...answers };
   const writes = [[key, interest], [historyKey, history]];
   // Updating either onboarding question in the feed preserves the other response.
-  const onboarding = onboardingQuestions(context.topics);
+  const onboarding = onboardingQuestions();
   if (signedIn && onboarding.some(item => item.id === question.id)) writes.push([ONBOARDING_ANSWERS_KEY,
     { ...cleanOnboardingAnswers(readObject(storage, ONBOARDING_ANSWERS_KEY), onboarding), ...answers }]);
   const previous = new Map();

@@ -7,7 +7,7 @@ export const ONBOARDING_DRAFT_KEY = 'trendhunter.onboarding-draft.v2';
 export const ONBOARDING_COMPLETE_KEY = 'trendhunter.onboarding-complete.v1';
 export const ONBOARDING_ANSWERS_KEY = 'trendhunter.onboarding-answers.v1';
 // Supplied questions with curated extra answers to keep at least four options per question.
-// Topic pairings choose one stable question from the winning group.
+// Topic pairings remain available for the feed's rotating vibe questions.
 // Option tuples contain [stored value, visible label, matching prototype collection slugs].
 export const ONBOARDING_QUESTION_GROUPS = [
   { id: 'mind-body', label: 'Mind & Body', topics: ['wellness', 'beauty', 'fitness'], questions: [
@@ -90,7 +90,18 @@ export const TOPICS = [
 ].map(([id, name, icon]) => ({ id, name, icon }));
 export const STEPS = ['topics', 'about-you', 'more-about-you', 'suggested-hunts'];
 const uniqueKnown = (values, known) => Array.isArray(values) ? [...new Set(values.filter(value => known.has(value)))] : [];
-export function onboardingQuestion(topics = []) {
+// Onboarding always asks this exact pair, independently of the topic picker.
+const fixedQuestions = ['wellness-try', 'mind-body-style'].map(id => ({
+  ...ONBOARDING_QUESTION_GROUPS[0].questions.find(question => question.id === id),
+  group: 'Mind & Body',
+}));
+fixedQuestions[0] = { ...fixedQuestions[0], question: 'Which wellness trend do you want to try?' };
+export function onboardingQuestion() { return fixedQuestions[0]; }
+export function onboardingMoreQuestion() { return fixedQuestions[1]; }
+export function onboardingQuestions() { return [...fixedQuestions]; }
+export function onboardingSteps() { return [...STEPS]; }
+
+export function topicQuestion(topics = []) {
   const selected = uniqueKnown(topics, new Set(TOPICS.map(topic => topic.id)));
   // Largest selected group wins; ties use the first interest the reader selected.
   const ranked = ONBOARDING_QUESTION_GROUPS.map(group => ({
@@ -105,8 +116,8 @@ export function onboardingQuestion(topics = []) {
     || group.questions.find(item => item.topics.includes(primaryTopic));
   return { ...question, group: group.label };
 }
-export function onboardingMoreQuestion(topics = []) {
-  const first = onboardingQuestion(topics);
+export function topicMoreQuestion(topics = []) {
+  const first = topicQuestion(topics);
   if (!first) return null;
   const selected = uniqueKnown(topics, new Set(TOPICS.map(topic => topic.id)));
   const candidates = selected.flatMap(topic => ONBOARDING_QUESTION_GROUPS.flatMap(group =>
@@ -119,11 +130,8 @@ export function onboardingMoreQuestion(topics = []) {
     .filter(question => question.id !== first.id)
     .map(question => ({ ...question, group: first.group }))[0] || null;
 }
-export function onboardingQuestions(topics = []) {
-  return [onboardingQuestion(topics), onboardingMoreQuestion(topics)].filter(Boolean);
-}
-export function onboardingSteps(topics = []) {
-  return STEPS.filter(step => !['about-you', 'more-about-you'].includes(step) || onboardingQuestion(topics));
+export function topicQuestions(topics = []) {
+  return [topicQuestion(topics), topicMoreQuestion(topics)].filter(Boolean);
 }
 export function readOnboardingRoute(hash = '') {
   const [requested, ...parts] = String(hash).replace(/^#/, '').split('/');
@@ -146,7 +154,7 @@ export function readOnboardingAnswers(storage) {
 }
 export function cleanDraft(value = {}) {
   const topics = uniqueKnown(value?.topics, new Set(TOPICS.map(topic => topic.id)));
-  const answers = cleanOnboardingAnswers(value?.answers, onboardingQuestions(topics));
+  const answers = cleanOnboardingAnswers(value?.answers, onboardingQuestions());
   return {
     topics,
     collections: uniqueKnown(value?.collections, new Set(onboardingCollections(topics, answers).map(collection => collection.href))),
@@ -173,7 +181,7 @@ export function saveOnboardingDraft(draft, session) {
 export function onboardingSelectionCount(draft, step) {
   const clean = cleanDraft(draft);
   if (step === 'about-you' || step === 'more-about-you') {
-    const question = step === 'about-you' ? onboardingQuestion(clean.topics) : onboardingMoreQuestion(clean.topics);
+    const question = step === 'about-you' ? onboardingQuestion() : onboardingMoreQuestion();
     return question && clean.answers[question.id] ? 1 : 0;
   }
   return clean[step]?.length || 0;
@@ -182,7 +190,7 @@ export function skipOnboardingStep(draft, step) {
   const clean = cleanDraft(draft);
   const key = step;
   if (step === 'about-you' || step === 'more-about-you') {
-    const question = step === 'about-you' ? onboardingQuestion(clean.topics) : onboardingMoreQuestion(clean.topics);
+    const question = step === 'about-you' ? onboardingQuestion() : onboardingMoreQuestion();
     if (question) delete clean.answers[question.id];
   }
   else if (Object.hasOwn(clean, key)) clean[key] = [];
@@ -236,7 +244,10 @@ function expandCollections(slugs) {
   return expanded.map(collectionHref).map(href => COLLECTIONS.find(collection => collection.href === href)).filter(Boolean);
 }
 export function onboardingCollections(topics = [], answers = {}) {
-  const matches = onboardingQuestions(topics).map(question => question.options.find(([value]) => value === answers?.[question.id]))
+  // Fixed onboarding responses apply with any topics. Topic-driven questions
+  // remain eligible for the feed's answer-to-collection ranking.
+  const eligible = [...new Map([...onboardingQuestions(), ...topicQuestions(topics)].map(question => [question.id, question])).values()];
+  const matches = eligible.map(question => question.options.find(([value]) => value === answers?.[question.id]))
     .filter(Boolean).map(answer => answer[2]);
   if (matches.length) {
     const direct = Array.from({ length: Math.max(...matches.map(group => group.length)) }, (_, index) => matches.map(group => group[index]).filter(Boolean)).flat();
@@ -256,7 +267,7 @@ export function completeOnboarding(draft, storage, session, { keepDraft = false 
   // Onboarding adds follows; skipping a step never removes existing preferences.
   const topics = clean.topics.length ? clean.topics : readSelectedTopics(storage);
   const collections = [...new Set([...readFollowedCollections(storage), ...clean.collections])];
-  const answers = cleanOnboardingAnswers({ ...readOnboardingAnswers(storage), ...clean.answers }, onboardingQuestions(topics));
+  const answers = cleanOnboardingAnswers({ ...readOnboardingAnswers(storage), ...clean.answers }, onboardingQuestions());
   const writes = [[TOPIC_STORAGE_KEY, topics], [FOLLOWED_COLLECTIONS_KEY, collections], [ONBOARDING_ANSWERS_KEY, answers]];
   const previous = new Map();
   try {
