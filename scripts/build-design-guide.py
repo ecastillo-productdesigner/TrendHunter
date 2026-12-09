@@ -353,7 +353,7 @@ template = template.replace('guide.css?v=complete-reference-4', 'guide.css?v=lig
 template = template.replace('guide.js?v=complete-reference-3', 'guide.js?v=light-mode-guide-4')
 for key,value in replacements.items(): template = template.replace('__'+key+'__',value)
 template = enrich_token_reference(template, css, base, light, OUT, PROJECT)
-template = template.replace('guide.css?v=light-mode-guide-5', 'guide.css?v=token-handoff-6').replace('guide.js?v=light-mode-guide-4', 'guide.js?v=token-handoff-6').replace('../feed.css?v=answers-widget-purple-20', '../feed.css?v=token-handoff-21')
+template = template.replace('guide.css?v=light-mode-guide-5', 'guide.css?v=token-handoff-6').replace('guide.js?v=light-mode-guide-4', 'guide.js?v=token-handoff-6').replace('../feed.css?v=answers-widget-purple-20', '../feed.css?v=token-handoff-22')
 template = template.replace('<script src="guide.js?v=token-handoff-6"', '<script src="token-handoff.js?v=2" defer></script><script src="guide.js?v=token-handoff-6"')
 (OUT / 'index.html').write_text(template)
 print(f'Built guide with {len(tokens)} tokens, {len(light)} light overrides, and {icon_families} icon families and {icon_previews} state previews')

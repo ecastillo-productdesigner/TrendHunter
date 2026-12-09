@@ -45,7 +45,9 @@ function huntQuestionLabel(question) {
   return `<span class="onboarding-hunt-label"><span class="onboarding-hunt-lead"><span class="answers-sparkle" aria-hidden="true"></span>${escapeText(firstWord)}</span>${escapeText(question.slice(firstWord.length))}</span>`;
 }
 function suggestedHunts() {
-  return `<ul class="onboarding-hunts" aria-label="Suggested hunts">${onboardingHunts(draft).map(hunt => `<li><a class="answers-suggestion" data-onboarding-hunt href="${escapeText(hunt.href)}">${huntQuestionLabel(hunt.question)}</a></li>`).join('')}</ul><section class="onboarding-articles-section" aria-labelledby="onboarding-articles-heading"><h2 class="onboarding-articles-heading" id="onboarding-articles-heading">Or try these articles</h2><ul class="onboarding-articles changing-collection-story-list">${onboardingArticles(draft).map(story => `<li><a class="changing-collection-story-link" data-onboarding-article href="${escapeText(articleUrl(story.href))}"><img class="changing-collection-story-image" src="${escapeText(story.image)}" alt="" width="48" height="48" loading="lazy" decoding="async"><span class="changing-collection-story-title">${escapeText(story.title)}</span></a></li>`).join('')}</ul></section>`;
+  const articles = `<section class="onboarding-suggestions-section onboarding-articles-section" aria-labelledby="onboarding-articles-heading"><h2 class="onboarding-suggestions-heading" id="onboarding-articles-heading">Try these articles</h2><ul class="onboarding-articles changing-collection-story-list">${onboardingArticles(draft).map(story => `<li><a class="changing-collection-story-link" data-onboarding-article href="${escapeText(articleUrl(story.href))}"><img class="changing-collection-story-image" src="${escapeText(story.image)}" alt="" width="48" height="48" loading="lazy" decoding="async"><span class="changing-collection-story-title">${escapeText(story.title)}</span></a></li>`).join('')}</ul></section>`;
+  const hunts = `<section class="onboarding-suggestions-section onboarding-hunts-section" aria-labelledby="onboarding-hunts-heading"><h2 class="onboarding-suggestions-heading" id="onboarding-hunts-heading">Or start with a question</h2><ul class="onboarding-hunts" aria-label="Suggested hunts">${onboardingHunts(draft).map(hunt => `<li><a class="answers-suggestion" data-onboarding-hunt href="${escapeText(hunt.href)}">${huntQuestionLabel(hunt.question)}</a></li>`).join('')}</ul></section>`;
+  return articles + hunts;
 }
 function render({ focus = true } = {}) {
   ({ step, editingReview } = readOnboardingRoute(location.hash));
@@ -96,7 +98,7 @@ function render({ focus = true } = {}) {
     const question = questionForStep(step);
     choices.innerHTML = aboutYouQuestionMarkup(question, draft.answers[question.id]);
   }
-  else { choices.innerHTML = suggestedHunts(); status.textContent = 'Choose one of four suggested hunts to open its answer.'; }
+  else { choices.innerHTML = suggestedHunts(); status.textContent = 'Open an article, choose one of four suggested hunts, or continue to your feed.'; }
   syncChoices();
   if (focus) { (isQuestionStep(step) ? choices.querySelector('legend') : heading).focus({ preventScroll: true }); app.scrollIntoView({ block: 'start' }); }
 }

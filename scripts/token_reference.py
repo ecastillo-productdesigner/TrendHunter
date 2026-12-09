@@ -129,7 +129,7 @@ FOUNDATIONS = {
 # These references describe topic children rendered by product JavaScript rather
 # than embedding that interactive picker in the documentation specimen.
 RUNTIME_CLASSES = {
-    'onboarding-flow': {'page-onboarding', 'onboarding', 'topic-tile', 'topic-label', 'topic-icon', 'topic-grid'},
+    'onboarding-flow': {'page-onboarding', 'onboarding', 'topic-tile', 'topic-label', 'topic-icon', 'topic-grid', 'onboarding-suggestions-section', 'onboarding-suggestions-heading', 'onboarding-hunts', 'onboarding-articles'},
     'mobile-topic-picker': {'feed-topic-picker', 'topic-tile', 'topic-label', 'topic-icon', 'topic-grid'},
 }
 
