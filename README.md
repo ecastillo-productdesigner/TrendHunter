@@ -2,6 +2,14 @@
 
 Trend Hunter B2C prototype and design system, kept in its own public repository.
 
+## Open the live pages
+
+- **[Open the Design System](https://ecastillo-productdesigner.github.io/TrendHunter/design-system/)** — components, tokens, themes and motion
+- [Motion and animations](https://ecastillo-productdesigner.github.io/TrendHunter/design-system/#motion)
+- [Open the prototype](https://ecastillo-productdesigner.github.io/TrendHunter/)
+
+Demo password: **`demo`**
+
 ## Public website
 
 Open https://ecastillo-productdesigner.github.io/TrendHunter/ and enter the demo password **demo**. GitHub Pages hosts this public website independently of ChatGPT workspace access. Anyone with the URL can open it. The public repository is https://github.com/ecastillo-productdesigner/TrendHunter.
