@@ -2777,6 +2777,24 @@ html[data-account-setup] body > :not(.account-setup) { visibility: hidden; }
 @keyframes account-setup-ripple { 0% { transform: scale(1); opacity: 0; } 10% { opacity: 1; } 100% { transform: scale(6); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .account-setup-ring { animation: none; opacity: 1; transform: scale(3); } .account-setup-ring--two { transform: scale(5); opacity: .3; } }
 
+/* Async primary action — reuse account setup rings inside the button. */
+.button-primary--async { min-height: var(--spacing-page-2xl); gap: var(--spacing-component-sm); }
+.button-primary--async[aria-busy="true"] {
+  background-color: var(--buttons-primary-bg-default);
+  color: var(--buttons-primary-text-default);
+  opacity: 1;
+  cursor: wait;
+}
+.button-primary--async .button-loading-rings {
+  flex: 0 0 var(--icon-size-lg);
+  width: var(--icon-size-lg);
+  height: var(--icon-size-lg);
+  color: currentColor;
+}
+.button-loading-rings .account-setup-guide { stroke: currentColor; opacity: .25; }
+.button-loading-rings[hidden] { display: none; }
+.button-loading-rings[hidden] .account-setup-ring { animation: none; }
+
 /* The community strip is an authenticated article feature. */
 html:not([data-auth="signed-in"]) body:not(.ds-page) .article-members { display: none; }
 .topic-tile:focus-visible, .topic-picker-submit:focus-visible {

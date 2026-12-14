@@ -1,0 +1,25 @@
+<article class="ds-panel ds-component" id="button-loading-motion">
+  <h3>Adding · button loading state</h3>
+  <p>The primary button reuses the account-setup dot and expanding rings beside Adding…. Ring and label are centered together with an 8px gap. The indicator uses --icon-size-lg (24px); --spacing-page-2xl keeps both ready and busy buttons at least 48px high. Keep the same button width throughout the request.</p>
+  <p>Use button-primary with button-primary--async, native disabled and aria-busy="true" while the request is pending. Busy retains --buttons-primary-bg-default and --buttons-primary-text-default, including on hover. Dark theme has a lime fill and dark label; light theme has a near-black fill and lime label. The rings inherit the label color for contrast. The separate unavailable state still uses the existing disabled palette.</p>
+  <div class="ds-explore-specimen ds-button-loading-example" data-ds-button-loading>
+    <button class="button-primary button-primary--async" type="button" aria-busy="true" disabled data-ds-loading-button>
+      <svg class="account-setup-rings button-loading-rings" viewBox="0 0 160 160" fill="none" aria-hidden="true">
+        <circle class="account-setup-guide" cx="80" cy="80" r="72"/>
+        <circle class="account-setup-ring account-setup-ring--one" cx="80" cy="80" r="12"/>
+        <circle class="account-setup-ring account-setup-ring--two" cx="80" cy="80" r="12"/>
+        <circle class="account-setup-dot" cx="80" cy="80" r="6"/>
+      </svg>
+      <span data-ds-loading-label>Adding…</span>
+    </button>
+    <p class="ds-note" role="status" data-ds-loading-status>Adding to your stack (preview). Complete request to finish.</p>
+    <div class="ds-button-loading-controls">
+      <button class="pill-button" type="button" data-ds-loading-replay>Replay loading</button>
+      <button class="pill-button" type="button" data-ds-loading-complete>Complete request</button>
+      <button class="pill-button" type="button" aria-pressed="false" data-ds-loading-reduced>Reduced motion</button>
+    </div>
+  </div>
+  <p>Motion uses --motion-account-setup (4000ms, linear). Two rings expand from scale 1 to 6 and fade; the second starts half a cycle ahead. Strokes reuse --stroke-default and --stroke-hairline. Reduced motion uses the same static rings as onboarding. The Reduced motion control previews that fallback; the operating-system preference is always respected.</p>
+  <p>Start when the request begins and stop as soon as it resolves. Do not carry over onboarding’s eight-second page transition or add an artificial delay. On completion, remove aria-busy, hide the rings, restore the appropriate action and announce success. On failure, restore the action and announce an error. The native disabled state prevents duplicate submissions. These controls only demonstrate pending and completed states; they never change subscriptions.</p>
+  <p>Use the developer token reference below to copy the token names and related source CSS. Typography stays --type-button-label, with --type-letter-spacing-button and --radius-x-sm.</p>
+</article>

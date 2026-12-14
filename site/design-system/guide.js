@@ -1,5 +1,36 @@
 'use strict';
 
+// Local Motion specimen: no subscription, storage write or request is made.
+const buttonLoadingExample = document.querySelector('[data-ds-button-loading]');
+if (buttonLoadingExample) {
+  const button = buttonLoadingExample.querySelector('[data-ds-loading-button]');
+  const rings = button.querySelector('.button-loading-rings');
+  const label = button.querySelector('[data-ds-loading-label]');
+  const status = buttonLoadingExample.querySelector('[data-ds-loading-status]');
+  const reducedMotion = buttonLoadingExample.querySelector('[data-ds-loading-reduced]');
+  const showLoading = () => {
+    button.disabled = true;
+    button.setAttribute('aria-busy', 'true');
+    rings.removeAttribute('hidden');
+    label.textContent = 'Adding…';
+    status.textContent = 'Adding to your stack (preview). Complete request to finish.';
+  };
+  button.addEventListener('click', showLoading);
+  buttonLoadingExample.querySelector('[data-ds-loading-replay]').addEventListener('click', showLoading);
+  buttonLoadingExample.querySelector('[data-ds-loading-complete]').addEventListener('click', () => {
+    rings.setAttribute('hidden', '');
+    button.setAttribute('aria-busy', 'false');
+    label.textContent = 'Add to stack';
+    button.disabled = false;
+    status.textContent = 'Added to your stack (preview). The rings stop as soon as the request completes.';
+  });
+  reducedMotion.addEventListener('click', () => {
+    const reduced = reducedMotion.getAttribute('aria-pressed') !== 'true';
+    reducedMotion.setAttribute('aria-pressed', String(reduced));
+    buttonLoadingExample.dataset.reducedMotion = String(reduced);
+  });
+}
+
 // Live CSS hover/focus previews, without triggering product actions or navigation.
 document.addEventListener('click', event => {
   if (!event.target.closest('.ds-button-canvas, [data-ds-hover-preview]')) return;

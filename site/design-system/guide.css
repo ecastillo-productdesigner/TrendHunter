@@ -296,6 +296,12 @@
 }
 
 .ds-explore-specimen { max-width: var(--layout-feed-width); margin-inline: auto; }
+.ds-button-loading-example .button-primary--async { width: 100%; }
+.ds-button-loading-example .ds-note { margin-top: var(--spacing-layout-md); }
+.ds-button-loading-controls { display: flex; flex-wrap: wrap; gap: var(--spacing-component-sm); margin-top: var(--spacing-layout-md); }
+.ds-button-loading-controls .pill-button { min-height: var(--icon-size-2xl); }
+.ds-button-loading-example[data-reduced-motion="true"] .account-setup-ring { animation: none; opacity: 1; transform: scale(3); }
+.ds-button-loading-example[data-reduced-motion="true"] .account-setup-ring--two { transform: scale(5); opacity: .3; }
 .ds-inventory > summary { padding: var(--spacing-layout-md) 0; cursor: pointer; font-size: var(--type-size-14); }
 
 /* The article shortcut uses its product styles in this static specimen. */
